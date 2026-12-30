@@ -1,9 +1,9 @@
 // CinemaStageCanvasContent.tsx — Lazy-loaded Three.js canvas content
 'use client';
 
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useMemo } from 'react';
 import { Canvas, useFrame, useThree, useLoader } from '@react-three/fiber';
-import { Html, PerspectiveCamera } from '@react-three/drei';
+import { Html, PerspectiveCamera, shaderMaterial } from '@react-three/drei';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -14,6 +14,7 @@ gsap.registerPlugin(ScrollTrigger);
 // SHADERS
 // ============================================================================
 const vertexShader = `
+// Custom shader material for stage floor (already defined above)
   varying vec2 vUv;
   varying vec3 vNormal;
   varying vec3 vWorldPosition;
@@ -270,12 +271,13 @@ function StageFloor() {
   const meshRef = useRef<THREE.Mesh>(null);
   const { clock } = useThree();
 
-  useEffect(() => {
+  useFrame(() => {
     if (meshRef.current) {
       const material = meshRef.current.material as THREE.ShaderMaterial;
-      material.uniforms.uGoldColor.value = new THREE.Color('#eab308');
+      material.uniforms.uTime.value = clock.getElapsedTime();
+      material.uniforms.uCameraPos.value.setFromMatrixPosition(new THREE.Matrix4().copy(meshRef.current.matrixWorld).invert());
     }
-  }, []);
+  });
 
   useFrame(() => {
     if (meshRef.current) {
@@ -288,16 +290,11 @@ function StageFloor() {
   return (
     <mesh ref={meshRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.5, 0]} receiveShadow>
       <planeGeometry args={[100, 100, 50, 50]} />
-      <shaderMaterial
-        vertexShader={vertexShader}
-        fragmentShader={fragmentShader}
-        uniforms={{
-          uGoldColor: { value: new THREE.Color('#eab308') },
-          uTime: { value: 0 },
-          uCameraPos: { value: new THREE.Vector3(0, 1.5, 8) },
-        }}
-        transparent
-        side={THREE.DoubleSide}
+      <StageFloorShader
+        attach="material"
+        uGoldColor={new THREE.Color('#eab308')}
+        uTime={0}
+        uCameraPos={new THREE.Vector3(0, 1.5, 8)}
       />
     </mesh>
   );
@@ -347,9 +344,4 @@ export function CinemaStageCanvasContent({ featuredImages }: CinemaStageCanvasCo
       <pointLight color="#eab308" position={[5, 4, -3]} intensity={0.2} decay={2} />
     </>
   );
-}
-
-// Helper for shaderMaterial
-function shaderMaterial(props: any) {
-  return props.children;
 }

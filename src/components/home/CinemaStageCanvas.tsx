@@ -1,11 +1,13 @@
-// CinemaStageCanvas.tsx — Bruno Simon inspired Three.js cinema stage (lazy-loaded)
+// CinemaStageCanvas.tsx — Bruno Simon inspired Three.js cinema stage
 'use client';
 
-import { useRef, useEffect, useState, Suspense, lazy, Component, ReactNode } from 'react';
+import { useRef, useEffect, useState, Component } from 'react';
+import type { ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { CinemaStageCanvasContent } from './CinemaStageCanvasContent';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,15 +31,6 @@ class CanvasErrorBoundary extends Component<{ children: ReactNode; fallback: Rea
   }
 }
 
-// ============================================================================
-// LAZY-LOADED CANVAS CONTENT
-// ============================================================================
-const CanvasContent = lazy(() => import('./CinemaStageCanvasContent').then(module => ({ default: module.CinemaStageCanvasContent })));
-
-// ============================================================================
-// MAIN CANVAS COMPONENT
-// ============================================================================
-
 interface CinemaStageCanvasProps {
   featuredImages: string[];
   ambientVideoSrc?: string;
@@ -48,7 +41,6 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [showCanvas, setShowCanvas] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
-  const [webglError, setWebglError] = useState<string | null>(null);
 
   useEffect(() => {
     // Detect GPU tier
@@ -114,7 +106,7 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
           <div className="text-center">
             <div className="w-16 h-16 border-4 border-gold/30 border-t-gold rounded-full animate-spin mx-auto mb-4" />
             <p className="text-caption text-gold tracking-widest">LOADING CINEMATIC STAGE</p>
-            <p className="text-body-sm text-fg-muted mt-2">Initializing 3D canvas...</p>
+            <p className="text-body-sm text-fg-muted mt-2">Loading 3D scene...</p>
           </div>
         </div>
       )}
@@ -140,18 +132,21 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
               gl.outputColorSpace = THREE.SRGBColorSpace;
               gl.toneMapping = THREE.ACESFilmicToneMapping;
               gl.toneMappingExposure = 1.0;
+              console.log('[CinemaStageCanvas] Canvas created, WebGL context ready');
               setCanvasReady(true);
             }}
           >
-            <Suspense fallback={null}>
-              <CanvasContent featuredImages={featuredImages} />
-            </Suspense>
+            <CinemaStageCanvasContent featuredImages={featuredImages} />
           </Canvas>
         </CanvasErrorBoundary>
       )}
     </div>
   );
 }
+
+// ============================================================================
+// FALLBACK (CSS/Canvas2D) for Low-Power Devices
+// ============================================================================
 
 function CinemaStageFallback({ ambientVideoSrc }: { ambientVideoSrc?: string }) {
   return (
