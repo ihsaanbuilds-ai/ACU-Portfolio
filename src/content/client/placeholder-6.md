@@ -5,15 +5,15 @@ client: "Confidential Client"
 year: 2018
 role: ["Editor"]
 category: "reel"
-thumbnail: "/assets/posters/client-project-6.jpg"
+thumbnail: "/assets/placeholders/featured-4.webp"
 video:
-  r2Key: "client/client-project-6.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/client-project-6.mp4"
-  webm: "/assets/videos/client/client-project-6.webm"
-  hls: "/assets/videos/hls/client-project-6/master.m3u8"
-  poster: "/assets/posters/client-project-6.jpg"
-  hoverClip: "/assets/videos/hover/client-project-6-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-4.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["reel"]
 featured: false
 description: "Confidential reel project."

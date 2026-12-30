@@ -14,7 +14,9 @@ const allWork = [...cinematic, ...client, ...shortFilm];
 const featuredWork = allWork.filter(w => w.data.featured).slice(0, 4);
 const featuredAwards = awards.filter(a => a.data.featured).slice(0, 3);
 
-const featuredImages = featuredWork.map(w => w.data.thumbnail);
+// Generate gradient placeholder thumbnails for featured work
+const featuredImages = featuredWork.map((_, i) => `/assets/placeholders/featured-${i + 1}.webp`);
+
 const jsonLd = [generatePersonJsonLd(), generateWebSiteJsonLd()];
 ---
 
@@ -77,7 +79,7 @@ const jsonLd = [generatePersonJsonLd(), generateWebSiteJsonLd()];
     <div class="section-inner">
       <div class="relative max-w-5xl mx-auto">
         <div class="video-wrapper group relative cursor-pointer" data-showreel-trigger>
-          <div class="video-poster" style="background-image: url('/assets/posters/showreel.jpg');"></div>
+          <div class="video-poster" style="background-image: url('/assets/placeholders/showreel-poster.webp');"></div>
           <button class="video-play-btn" aria-label="Play showreel" data-magnetic-label="play">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
           </button>
@@ -134,8 +136,9 @@ const jsonLd = [generatePersonJsonLd(), generateWebSiteJsonLd()];
         <div class="flex gap-6 overflow-x-auto scrollbar-hide pb-6 -mx-6 px-6" data-scroll-velocity>
           {featuredWork.map((work, i) => (
             <article class="card card-interactive relative flex-shrink-0 w-[380px] sm:w-[420px]" data-featured-card={i} data-magnetic-label="inspect">
+              <a href={`/project/${work.data.slug}`} class="absolute inset-0 z-10" aria-label={`View ${work.data.title}`}></a>
               <div class="video-wrapper relative overflow-hidden">
-                <div class="video-poster" style="background-image: url('{work.data.thumbnail}');"></div>
+                <div class="video-poster" style="background-image: url('/assets/placeholders/featured-${i + 1}.webp');"></div>
                 <button class="video-play-btn" aria-label={`Play ${work.data.title}`} data-magnetic-label="play">
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
                 </button>
@@ -145,6 +148,7 @@ const jsonLd = [generatePersonJsonLd(), generateWebSiteJsonLd()];
                 <h3 class="text-display-sm text-fg mb-1 group-hover:text-gold transition-colors">{work.data.title}</h3>
                 <p class="text-caption text-fg-muted">{work.data.year}</p>
               </div>
+              <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500"></div>
             </article>
           ))}
         </div>
@@ -197,6 +201,72 @@ const jsonLd = [generatePersonJsonLd(), generateWebSiteJsonLd()];
     </div>
   </section>
 </Page>
+
+<script is:inline>
+  // Home page client-side initialization
+  if (typeof window !== 'undefined') {
+    // SplitType text animation initialization
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('[data-split]').forEach(el => el.style.opacity = '1');
+        return;
+      }
+
+      // Dynamic import SplitType
+      import('split-type').then(({ default: SplitType }) => {
+        document.querySelectorAll('[data-split="lines"]').forEach(el => {
+          new SplitType(el, { types: 'lines', lineClass: 'split-line' });
+          const lines = el.querySelectorAll('.split-line .line-inner');
+          gsap.fromTo(lines, { yPercent: 100 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: el, start: 'top 85%' } });
+        });
+
+        document.querySelectorAll('[data-split="chars"]').forEach(el => {
+          new SplitType(el, { types: 'chars', charClass: 'split-char' });
+          const chars = el.querySelectorAll('.split-char');
+          gsap.fromTo(chars, { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'expo.out', stagger: 0.02, scrollTrigger: { trigger: el, start: 'top 85%' } });
+        });
+      }).catch(() => {
+        // Fallback if SplitType fails
+        document.querySelectorAll('[data-split]').forEach(el => el.style.opacity = '1');
+      });
+    });
+
+    // Showreel modal trigger
+    document.querySelector('[data-showreel-trigger]')?.addEventListener('click', () => {
+      console.log('Open showreel modal');
+    });
+
+    // Velocity-skewed featured strip
+    const strip = document.querySelector('[data-scroll-velocity]');
+    if (strip && window.gsap) {
+      let velocity = 0;
+      let lastX = 0;
+      strip.addEventListener('scroll', () => {
+        velocity = strip.scrollLeft - lastX;
+        lastX = strip.scrollLeft;
+        const skew = gsap.utils.clamp(-3, 3, velocity * 0.15);
+        strip.style.transform = `skewX(${skew}deg)`;
+      }, { passive: true });
+    }
+
+    // Marquee pause on hover
+    const marquee = document.querySelector('[data-awards-marquee] .animate-marquee');
+    if (marquee) {
+      marquee.addEventListener('mouseenter', () => marquee.style.animationPlayState = 'paused');
+      marquee.addEventListener('mouseleave', () => marquee.style.animationPlayState = 'running');
+    }
+
+    // Process cards scroll reveal
+    if (window.gsap && window.ScrollTrigger) {
+      gsap.utils.toArray('[data-process-card]').forEach((card, i) => {
+        gsap.fromTo(card, { y: 60, opacity: 0 }, {
+          y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', delay: i * 0.1,
+          scrollTrigger: { trigger: card, start: 'top 85%' }
+        });
+      });
+    }
+  }
+</script>
 
 <style is:global>
   @keyframes bounceSubtle {

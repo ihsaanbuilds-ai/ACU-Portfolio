@@ -5,15 +5,15 @@ client: "Curry Leaves"
 year: 2022
 role: ["Director", "Editor", "Cinematographer"]
 category: "testimonial"
-thumbnail: "/assets/posters/curry-leaves-testimonial.jpg"
+thumbnail: "/assets/placeholders/featured-2.webp"
 video:
-  r2Key: "client/curry-leaves-testimonial.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/curry-leaves-testimonial.mp4"
-  webm: "/assets/videos/client/curry-leaves-testimonial.webm"
-  hls: "/assets/videos/hls/curry-leaves-testimonial/master.m3u8"
-  poster: "/assets/posters/curry-leaves-testimonial.jpg"
-  hoverClip: "/assets/videos/hover/curry-leaves-testimonial-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-2.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["testimonial", "food", "restaurant"]
 featured: false
 description: "Customer testimonial series for Curry Leaves."

@@ -5,15 +5,15 @@ client: "Confidential Client"
 year: 2017
 role: ["Director", "Cinematographer", "Editor"]
 category: "brand-film"
-thumbnail: "/assets/posters/client-project-7.jpg"
+thumbnail: "/assets/placeholders/featured-1.webp"
 video:
-  r2Key: "client/client-project-7.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/client-project-7.mp4"
-  webm: "/assets/videos/client/client-project-7.webm"
-  hls: "/assets/videos/hls/client-project-7/master.m3u8"
-  poster: "/assets/posters/client-project-7.jpg"
-  hoverClip: "/assets/videos/hover/client-project-7-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-1.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["brand-film"]
 featured: false
 description: "Confidential brand film."

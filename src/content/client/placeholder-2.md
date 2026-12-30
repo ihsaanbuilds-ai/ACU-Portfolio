@@ -5,15 +5,15 @@ client: "Confidential Client"
 year: 2020
 role: ["Cinematographer", "Editor"]
 category: "brand-film"
-thumbnail: "/assets/posters/client-project-2.jpg"
+thumbnail: "/assets/placeholders/featured-4.webp"
 video:
-  r2Key: "client/client-project-2.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/client-project-2.mp4"
-  webm: "/assets/videos/client/client-project-2.webm"
-  hls: "/assets/videos/hls/client-project-2/master.m3u8"
-  poster: "/assets/posters/client-project-2.jpg"
-  hoverClip: "/assets/videos/hover/client-project-2-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-4.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["brand-film"]
 featured: false
 description: "Confidential brand film project."

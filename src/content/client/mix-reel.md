@@ -5,15 +5,15 @@ client: "Internal / Showreel"
 year: 2021
 role: ["Editor", "Director", "Cinematographer"]
 category: "reel"
-thumbnail: "/assets/posters/mix-reel.jpg"
+thumbnail: "/assets/placeholders/featured-2.webp"
 video:
-  r2Key: "client/mix-reel.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/mix-reel.mp4"
-  webm: "/assets/videos/client/mix-reel.webm"
-  hls: "/assets/videos/hls/mix-reel/master.m3u8"
-  poster: "/assets/posters/mix-reel.jpg"
-  hoverClip: "/assets/videos/hover/mix-reel-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-2.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["showreel", "montage", "highlight"]
 featured: true
 description: "Curated mix reel showcasing spotlight projects."

@@ -5,15 +5,15 @@ client: "NGO Partner"
 year: 2023
 role: ["Director", "Editor", "Cinematographer"]
 category: "event"
-thumbnail: "/assets/posters/childrens-day.jpg"
+thumbnail: "/assets/placeholders/featured-1.webp"
 video:
-  r2Key: "client/childrens-day.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/childrens-day.mp4"
-  webm: "/assets/videos/client/childrens-day.webm"
-  hls: "/assets/videos/hls/childrens-day/master.m3u8"
-  poster: "/assets/posters/childrens-day.jpg"
-  hoverClip: "/assets/videos/hover/childrens-day-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-1.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["event", "social-impact", "documentary"]
 featured: false
 description: "Children's Day awareness campaign film."

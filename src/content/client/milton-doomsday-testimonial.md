@@ -5,15 +5,15 @@ client: "Milton"
 year: 2023
 role: ["Director", "Editor", "Cinematographer"]
 category: "testimonial"
-thumbnail: "/assets/posters/milton-doomsday-testimonial.jpg"
+thumbnail: "/assets/placeholders/featured-1.webp"
 video:
-  r2Key: "client/milton-doomsday-testimonial.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/milton-doomsday-testimonial.mp4"
-  webm: "/assets/videos/client/milton-doomsday-testimonial.webm"
-  hls: "/assets/videos/hls/milton-doomsday-testimonial/master.m3u8"
-  poster: "/assets/posters/milton-doomsday-testimonial.jpg"
-  hoverClip: "/assets/videos/hover/milton-doomsday-testimonial-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-1.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["testimonial", "product", "commercial"]
 featured: true
 description: "Customer testimonial film for Milton Doomsday series."

@@ -5,15 +5,15 @@ client: "Bustling Brew"
 year: 2024
 role: ["Director", "Cinematographer", "Editor"]
 category: "commercial"
-thumbnail: "/assets/posters/bustling-brew-ambience.jpg"
+thumbnail: "/assets/placeholders/featured-3.webp"
 video:
-  r2Key: "client/bustling-brew-ambience.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/bustling-brew-ambience.mp4"
-  webm: "/assets/videos/client/bustling-brew-ambience.webm"
-  hls: "/assets/videos/hls/bustling-brew-ambience/master.m3u8"
-  poster: "/assets/posters/bustling-brew-ambience.jpg"
-  hoverClip: "/assets/videos/hover/bustling-brew-ambience-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-3.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["commercial", "food", "lifestyle"]
 featured: true
 description: "Ambient brand film capturing the soul of Bustling Brew's coffee culture."

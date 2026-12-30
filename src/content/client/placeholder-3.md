@@ -5,15 +5,15 @@ client: "Confidential Client"
 year: 2019
 role: ["Director", "Editor"]
 category: "event"
-thumbnail: "/assets/posters/client-project-3.jpg"
+thumbnail: "/assets/placeholders/featured-1.webp"
 video:
-  r2Key: "client/client-project-3.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/client-project-3.mp4"
-  webm: "/assets/videos/client/client-project-3.webm"
-  hls: "/assets/videos/hls/client-project-3/master.m3u8"
-  poster: "/assets/posters/client-project-3.jpg"
-  hoverClip: "/assets/videos/hover/client-project-3-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-1.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["event"]
 featured: false
 description: "Confidential event coverage."

@@ -5,15 +5,15 @@ client: "Confidential Client"
 year: 2017
 role: ["Editor"]
 category: "testimonial"
-thumbnail: "/assets/posters/client-project-8.jpg"
+thumbnail: "/assets/placeholders/featured-2.webp"
 video:
-  r2Key: "client/client-project-8.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/client-project-8.mp4"
-  webm: "/assets/videos/client/client-project-8.webm"
-  hls: "/assets/videos/hls/client-project-8/master.m3u8"
-  poster: "/assets/posters/client-project-8.jpg"
-  hoverClip: "/assets/videos/hover/client-project-8-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-2.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["testimonial"]
 featured: false
 description: "Confidential testimonial series."

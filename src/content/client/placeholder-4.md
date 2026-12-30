@@ -5,15 +5,15 @@ client: "Confidential Client"
 year: 2019
 role: ["Editor", "Colorist"]
 category: "social"
-thumbnail: "/assets/posters/client-project-4.jpg"
+thumbnail: "/assets/placeholders/featured-2.webp"
 video:
-  r2Key: "client/client-project-4.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/client-project-4.mp4"
-  webm: "/assets/videos/client/client-project-4.webm"
-  hls: "/assets/videos/hls/client-project-4/master.m3u8"
-  poster: "/assets/posters/client-project-4.jpg"
-  hoverClip: "/assets/videos/hover/client-project-4-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-2.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["social"]
 featured: false
 description: "Confidential social media campaign."

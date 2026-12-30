@@ -3,15 +3,15 @@ title: "GANGSTER — ALEX"
 slug: "gangster-alex"
 year: 2022
 duration: "2:20"
-thumbnail: "/assets/posters/gangster-alex.jpg"
+thumbnail: "/assets/placeholders/featured-3.webp"
 video:
-  r2Key: "cinematic/gangster-alex.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/cinematic/gangster-alex.mp4"
-  webm: "/assets/videos/cinematic/gangster-alex.webm"
-  hls: "/assets/videos/hls/gangster-alex/master.m3u8"
-  poster: "/assets/posters/gangster-alex.jpg"
-  hoverClip: "/assets/videos/hover/gangster-alex-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-3.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["narrative", "experimental"]
 featured: false
 description: "Second chapter in the gangster series."

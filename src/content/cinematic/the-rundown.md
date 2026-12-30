@@ -3,15 +3,15 @@ title: "THE RUNDOWN"
 slug: "the-rundown"
 year: 2023
 duration: "1:58"
-thumbnail: "/assets/posters/the-rundown.jpg"
+thumbnail: "/assets/placeholders/featured-4.webp"
 video:
-  r2Key: "cinematic/the-rundown.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/cinematic/the-rundown.mp4"
-  webm: "/assets/videos/cinematic/the-rundown.webm"
-  hls: "/assets/videos/hls/the-rundown/master.m3u8"
-  poster: "/assets/posters/the-rundown.jpg"
-  hoverClip: "/assets/videos/hover/the-rundown-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-4.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["commercial", "narrative"]
 featured: false
 description: "Fast-paced commercial narrative for a tech brand."

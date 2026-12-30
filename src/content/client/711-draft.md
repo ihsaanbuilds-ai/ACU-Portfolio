@@ -5,15 +5,15 @@ client: "7-Eleven"
 year: 2023
 role: ["Editor", "Motion Designer"]
 category: "social"
-thumbnail: "/assets/posters/711-draft.jpg"
+thumbnail: "/assets/placeholders/featured-1.webp"
 video:
-  r2Key: "client/711-draft.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/711-draft.mp4"
-  webm: "/assets/videos/client/711-draft.webm"
-  hls: "/assets/videos/hls/711-draft/master.m3u8"
-  poster: "/assets/posters/711-draft.jpg"
-  hoverClip: "/assets/videos/hover/711-draft-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-1.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["retail", "social", "motion"]
 featured: false
 description: "Social media content for 7-Eleven's new product line."

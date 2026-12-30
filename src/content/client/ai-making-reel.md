@@ -5,15 +5,15 @@ client: "Ooh Pitara"
 year: 2021
 role: ["Editor", "Motion Designer", "Creative Director"]
 category: "reel"
-thumbnail: "/assets/posters/ai-making-reel.jpg"
+thumbnail: "/assets/placeholders/featured-3.webp"
 video:
-  r2Key: "client/ai-making-reel.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/ai-making-reel.mp4"
-  webm: "/assets/videos/client/ai-making-reel.webm"
-  hls: "/assets/videos/hls/ai-making-reel/master.m3u8"
-  poster: "/assets/posters/ai-making-reel.jpg"
-  hoverClip: "/assets/videos/hover/ai-making-reel-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-3.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["ai", "behind-scenes", "reel"]
 featured: false
 description: "Behind-the-scenes of AI-assisted content creation for Ooh Pitara."

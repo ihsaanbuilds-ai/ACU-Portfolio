@@ -5,15 +5,15 @@ client: "Confidential Client"
 year: 2018
 role: ["Cinematographer"]
 category: "commercial"
-thumbnail: "/assets/posters/client-project-5.jpg"
+thumbnail: "/assets/placeholders/featured-3.webp"
 video:
-  r2Key: "client/client-project-5.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/client-project-5.mp4"
-  webm: "/assets/videos/client/client-project-5.webm"
-  hls: "/assets/videos/hls/client-project-5/master.m3u8"
-  poster: "/assets/posters/client-project-5.jpg"
-  hoverClip: "/assets/videos/hover/client-project-5-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-3.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["commercial"]
 featured: false
 description: "Confidential commercial project."

@@ -5,15 +5,15 @@ client: "Konkan Restaurant"
 year: 2021
 role: ["Editor", "Motion Designer"]
 category: "social"
-thumbnail: "/assets/posters/konkan-offer.jpg"
+thumbnail: "/assets/placeholders/featured-1.webp"
 video:
-  r2Key: "client/konkan-offer.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/konkan-offer.mp4"
-  webm: "/assets/videos/client/konkan-offer.webm"
-  hls: "/assets/videos/hls/konkan-offer/master.m3u8"
-  poster: "/assets/posters/konkan-offer.jpg"
-  hoverClip: "/assets/videos/hover/konkan-offer-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-1.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["food", "social", "offer"]
 featured: false
 description: "Happy hours promotional reel for Konkan."

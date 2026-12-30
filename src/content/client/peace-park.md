@@ -5,15 +5,15 @@ client: "Peace Park Festival"
 year: 2022
 role: ["Director", "Cinematographer", "Editor"]
 category: "event"
-thumbnail: "/assets/posters/peace-park.jpg"
+thumbnail: "/assets/placeholders/featured-4.webp"
 video:
-  r2Key: "client/peace-park.mp4"
+  r2Key: ""
   youtubeId: ""
-  mp4: "/assets/videos/client/peace-park.mp4"
-  webm: "/assets/videos/client/peace-park.webm"
-  hls: "/assets/videos/hls/peace-park/master.m3u8"
-  poster: "/assets/posters/peace-park.jpg"
-  hoverClip: "/assets/videos/hover/peace-park-hover.webm"
+  mp4: "/assets/videos/placeholder.mp4"
+  webm: "/assets/videos/placeholder.webm"
+  hls: "/assets/videos/hls/placeholder/master.m3u8"
+  poster: "/assets/placeholders/featured-4.webp"
+  hoverClip: "/assets/videos/hover/placeholder-hover.webm"
 tags: ["event", "festival", "documentary"]
 featured: false
 description: "Festival aftermovie for Peace Park music festival."
