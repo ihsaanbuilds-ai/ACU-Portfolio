@@ -78,8 +78,21 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
     return () => trigger.kill();
   }, []);
 
+  const [canvasReady, setCanvasReady] = useState(false);
+
   return (
     <div id="cinema-stage-canvas" className="fixed inset-0 -z-10" style={{ touchAction: 'none' }}>
+      {/* Loading indicator - visible while Three.js loads */}
+      {!canvasReady && (
+        <div className="absolute inset-0 flex items-center justify-center z-10 bg-bg" style={{ zIndex: 9 }}>
+          <div className="text-center">
+            <div className="w-16 h-16 border-4 border-gold/30 border-t-gold rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-caption text-gold tracking-widest">LOADING CINEMATIC STAGE</p>
+            <p className="text-body-sm text-fg-muted mt-2">Initializing 3D canvas...</p>
+          </div>
+        </div>
+      )}
+      
       {showCanvas && (
         <Canvas
           ref={canvasRef}
@@ -93,6 +106,7 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
             gl.outputColorSpace = THREE.SRGBColorSpace;
             gl.toneMapping = THREE.ACESFilmicToneMapping;
             gl.toneMappingExposure = 1.0;
+            setCanvasReady(true);
           }}
         >
           <Suspense fallback={null}>
