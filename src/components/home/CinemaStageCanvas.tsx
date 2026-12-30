@@ -1,13 +1,33 @@
 // CinemaStageCanvas.tsx — Bruno Simon inspired Three.js cinema stage (lazy-loaded)
 'use client';
 
-import { useRef, useEffect, useState, Suspense, lazy } from 'react';
+import { useRef, useEffect, useState, Suspense, lazy, Component, ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+
+// Error boundary for Canvas
+class CanvasErrorBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { hasError: boolean; error: Error | null }> {
+  state = { hasError: false, error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error('[CinemaStageCanvas] WebGL Error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
+}
 
 // ============================================================================
 // LAZY-LOADED CANVAS CONTENT
@@ -27,6 +47,8 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
   const [gpuTier, setGpuTier] = useState<'high' | 'low'>('high');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [showCanvas, setShowCanvas] = useState(false);
+  const [canvasReady, setCanvasReady] = useState(false);
+  const [webglError, setWebglError] = useState<string | null>(null);
 
   useEffect(() => {
     // Detect GPU tier
@@ -44,20 +66,26 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
     setGpuTier((isLow || (isMobile && (navigator.hardwareConcurrency || 4) <= 4) || prefersReduced) ? 'low' : 'high');
   }, []);
 
-  // Lazy-mount Three.js when in viewport
+  // Mount immediately on home page (above fold)
   useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          setShowCanvas(true);
-          observer.disconnect();
-        }
-      });
-    }, { rootMargin: '100px' });
+    const isHome = window.location.pathname === '/';
+    if (isHome) {
+      setShowCanvas(true);
+    } else {
+      // Lazy-mount for other pages
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            setShowCanvas(true);
+            observer.disconnect();
+          }
+        });
+      }, { rootMargin: '100px' });
 
-    const canvasDiv = document.getElementById('cinema-stage-canvas');
-    if (canvasDiv) observer.observe(canvasDiv);
-    return () => observer.disconnect();
+      const canvasDiv = document.getElementById('cinema-stage-canvas');
+      if (canvasDiv) observer.observe(canvasDiv);
+      return () => observer.disconnect();
+    }
   }, []);
 
   if (gpuTier === 'low') {
@@ -78,8 +106,6 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
     return () => trigger.kill();
   }, []);
 
-  const [canvasReady, setCanvasReady] = useState(false);
-
   return (
     <div id="cinema-stage-canvas" className="fixed inset-0 -z-10" style={{ touchAction: 'none' }}>
       {/* Loading indicator - visible while Three.js loads */}
@@ -94,25 +120,34 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
       )}
       
       {showCanvas && (
-        <Canvas
-          ref={canvasRef}
-          gl={{ antialias: true, alpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' }}
-          camera={{ position: [0, 1.5, 8], fov: 50, near: 0.1, far: 100 }}
-          dpr={[1, 1.75]}
-          style={{ width: '100%', height: '100%', touchAction: 'none' }}
-          onCreated={({ gl }) => {
-            gl.setClearColor(0x0a0a0b, 1);
-            gl.physicallyCorrectLights = true;
-            gl.outputColorSpace = THREE.SRGBColorSpace;
-            gl.toneMapping = THREE.ACESFilmicToneMapping;
-            gl.toneMappingExposure = 1.0;
-            setCanvasReady(true);
-          }}
-        >
-          <Suspense fallback={null}>
-            <CanvasContent featuredImages={featuredImages} />
-          </Suspense>
-        </Canvas>
+        <CanvasErrorBoundary fallback={
+          <div className="absolute inset-0 flex items-center justify-center z-10 bg-bg" style={{ zIndex: 9 }}>
+            <div className="text-center">
+              <p className="text-caption text-gold tracking-widest mb-2">WEBGL UNAVAILABLE</p>
+              <p className="text-body-sm text-fg-muted">Falling back to cinematic video...</p>
+            </div>
+          </div>
+        }>
+          <Canvas
+            ref={canvasRef}
+            gl={{ antialias: true, alpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' }}
+            camera={{ position: [0, 1.5, 8], fov: 50, near: 0.1, far: 100 }}
+            dpr={[1, 1.75]}
+            style={{ width: '100%', height: '100%', touchAction: 'none' }}
+            onCreated={({ gl }) => {
+              gl.setClearColor(0x0a0a0b, 1);
+              gl.physicallyCorrectLights = true;
+              gl.outputColorSpace = THREE.SRGBColorSpace;
+              gl.toneMapping = THREE.ACESFilmicToneMapping;
+              gl.toneMappingExposure = 1.0;
+              setCanvasReady(true);
+            }}
+          >
+            <Suspense fallback={null}>
+              <CanvasContent featuredImages={featuredImages} />
+            </Suspense>
+          </Canvas>
+        </CanvasErrorBoundary>
       )}
     </div>
   );
