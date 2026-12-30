@@ -78,7 +78,7 @@ requestAnimationFrame(raf);
 // SCROLL TRIGGER DEFAULTS
 // ============================================================================
 ScrollTrigger.defaults({
-  scroller: '[data-lenis-scroll]' || document.documentElement,
+  scroller: document.documentElement,
 });
 
 ScrollTrigger.config({
@@ -93,10 +93,6 @@ const cursorRoot = document.getElementById('magnetic-cursor-root');
 if (cursorRoot && gpuTier === 'high') {
   const cursorContainer = document.createElement('div');
   cursorRoot.appendChild(cursorContainer);
-
-  // We'll mount the React component via a simple approach
-  // In production, this would use React 18 createRoot
-  // For now, we'll create a vanilla version to avoid hydration issues
 
   // Vanilla magnetic cursor fallback for immediate interactivity
   initVanillaCursor();
@@ -228,7 +224,6 @@ function handleViewTransition() {
     e.preventDefault();
 
     document.startViewTransition(async () => {
-      // Use native navigation for now; Astro handles transitions
       window.location.href = href;
     });
   });

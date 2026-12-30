@@ -1,7 +1,7 @@
 // CinemaStageCanvas.tsx — Bruno Simon inspired Three.js cinema stage
 'use client';
 
-import { useRef, useEffect, useState, Suspense } from 'react';
+import { useRef, useEffect, useState, Suspense, lazy } from 'react';
 import { Canvas, useFrame, useThree, useLoader } from '@react-three/fiber';
 import { Html, PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
@@ -304,7 +304,12 @@ function StageFloor() {
 }
 
 // ============================================================================
-// MAIN CANVAS
+// LAZY-LOADED CANVAS CONTENT
+// ============================================================================
+const CanvasContent = lazy(() => import('./CinemaStageCanvasContent').then(module => ({ default: module.CinemaStageCanvasContent })));
+
+// ============================================================================
+// MAIN CANVAS COMPONENT
 // ============================================================================
 
 interface CinemaStageCanvasProps {
@@ -312,49 +317,13 @@ interface CinemaStageCanvasProps {
   ambientVideoSrc?: string;
 }
 
-function CinemaStageCanvasInner({ featuredImages, ambientVideoSrc }: CinemaStageCanvasProps) {
-  return (
-    <>
-      <fog color="#0a0a0b" near={20} far={80} />
-
-      <StageFloor />
-
-      <ApertureGeometry />
-
-      {featuredImages.map((img, i) => (
-        <MediaPlane
-          key={i}
-          position={[
-            Math.sin((i / featuredImages.length) * Math.PI * 2) * 5,
-            1.5 + (i % 3) * 1.5,
-            Math.cos((i / featuredImages.length) * Math.PI * 2) * 5 - 2
-          ]}
-          image={img}
-          index={i}
-        />
-      ))}
-
-      <SpotlightCone position={[0, 8, 5]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 1, 1]} />
-      <SpotlightCone position={[-6, 6, -4]} rotation={[-Math.PI / 3, 0, 0]} scale={[0.8, 1, 0.8]} />
-      <SpotlightCone position={[6, 5, -3]} rotation={[-Math.PI / 2.5, 0, 0]} scale={[0.7, 1, 0.7]} />
-
-      <DustMotes count={150} />
-
-      <CameraDolly />
-
-      <ambientLight color="#1a1a1a" intensity={0.3} />
-      <directionalLight color="#eab308" position={[0, 10, 5]} intensity={0.5} />
-      <pointLight color="#eab308" position={[-5, 5, -5]} intensity={0.3} decay={2} />
-      <pointLight color="#eab308" position={[5, 4, -3]} intensity={0.2} decay={2} />
-    </>
-  );
-}
-
 export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaStageCanvasProps) {
   const [gpuTier, setGpuTier] = useState<'high' | 'low'>('high');
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [showCanvas, setShowCanvas] = useState(false);
 
   useEffect(() => {
+    // Detect GPU tier
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
     if (!gl) {
@@ -369,10 +338,27 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
     setGpuTier((isLow || (isMobile && (navigator.hardwareConcurrency || 4) <= 4) || prefersReduced) ? 'low' : 'high');
   }, []);
 
+  // Lazy-mount Three.js when in viewport
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setShowCanvas(true);
+          observer.disconnect();
+        }
+      });
+    }, { rootMargin: '100px' });
+
+    const canvasDiv = document.getElementById('cinema-stage-canvas');
+    if (canvasDiv) observer.observe(canvasDiv);
+    return () => observer.disconnect();
+  }, []);
+
   if (gpuTier === 'low') {
     return <CinemaStageFallback ambientVideoSrc={ambientVideoSrc} />;
   }
 
+  // Scroll-triggered camera progress
   useEffect(() => {
     const trigger = ScrollTrigger.create({
       trigger: '#cinema-stage-canvas',
@@ -388,24 +374,26 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
 
   return (
     <div id="cinema-stage-canvas" className="fixed inset-0 -z-10" style={{ touchAction: 'none' }}>
-      <Canvas
-        ref={canvasRef}
-        gl={{ antialias: true, alpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' }}
-        camera={{ position: [0, 1.5, 8], fov: 50, near: 0.1, far: 100 }}
-        dpr={[1, 1.75]}
-        style={{ width: '100%', height: '100%', touchAction: 'none' }}
-        onCreated={({ gl }) => {
-          gl.setClearColor(0x0a0a0b, 1);
-          gl.physicallyCorrectLights = true;
-          gl.outputColorSpace = THREE.SRGBColorSpace;
-          gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.0;
-        }}
-      >
-        <Suspense fallback={null}>
-          <CinemaStageCanvasInner featuredImages={featuredImages} ambientVideoSrc={ambientVideoSrc} />
-        </Suspense>
-      </Canvas>
+      {showCanvas && (
+        <Canvas
+          ref={canvasRef}
+          gl={{ antialias: true, alpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' }}
+          camera={{ position: [0, 1.5, 8], fov: 50, near: 0.1, far: 100 }}
+          dpr={[1, 1.75]}
+          style={{ width: '100%', height: '100%', touchAction: 'none' }}
+          onCreated={({ gl }) => {
+            gl.setClearColor(0x0a0a0b, 1);
+            gl.physicallyCorrectLights = true;
+            gl.outputColorSpace = THREE.SRGBColorSpace;
+            gl.toneMapping = THREE.ACESFilmicToneMapping;
+            gl.toneMappingExposure = 1.0;
+          }}
+        >
+          <Suspense fallback={null}>
+            <CanvasContent featuredImages={featuredImages} />
+          </Suspense>
+        </Canvas>
+      )}
     </div>
   );
 }
