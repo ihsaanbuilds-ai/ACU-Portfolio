@@ -1,0 +1,10 @@
+{
+  "title": "PORTRAIT 1",
+  "slug": "portrait-1",
+  "year": 2023,
+  "image": "/assets/photos/portrait-1.webp",
+  "thumbnail": "/assets/photos/portrait-1-thumb.webp",
+  "category": "portrait",
+  "description": "Director portrait during Safar shoot.",
+  "featured": true
+}

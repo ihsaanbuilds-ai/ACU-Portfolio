@@ -1,0 +1,10 @@
+{
+  "title": "LOCATION 1",
+  "slug": "location-1",
+  "year": 2022,
+  "image": "/assets/photos/location-1.webp",
+  "thumbnail": "/assets/photos/location-1-thumb.webp",
+  "category": "location",
+  "description": "Location recce in Ladakh for Safar.",
+  "featured": false
+}

@@ -1,0 +1,13 @@
+
+> acu-portfolio@0.0.1 dev
+> astro dev
+
+14:55:45 [types] Generated 0ms
+14:55:45 [vite] connected.
+14:55:46 [vite] connected.
+14:55:46 [content] Syncing content
+14:55:46 [content] Synced content
+ astro  v7.5.5 ready in 582 ms
+┃ Local    http://localhost:4321/
+┃ Network  use --host to expose
+14:55:46 watching for file changes...

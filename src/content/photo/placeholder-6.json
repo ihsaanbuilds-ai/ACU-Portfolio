@@ -1,0 +1,10 @@
+{
+  "title": "GEAR 1",
+  "slug": "gear-1",
+  "year": 2022,
+  "image": "/assets/photos/gear-1.webp",
+  "thumbnail": "/assets/photos/gear-1-thumb.webp",
+  "category": "gear",
+  "description": "Camera setup for commercial shoot.",
+  "featured": false
+}

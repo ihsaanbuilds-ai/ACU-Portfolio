@@ -1,0 +1,124 @@
+---
+// Header.astro — Minimal cinema marquee header
+const brandName = 'ARUNS CREATION';
+const navItems = [
+  { href: '/', label: 'HOME' },
+  { href: '/work', label: 'WORK' },
+  { href: '/design', label: 'DESIGN' },
+  { href: '/awards', label: 'AWARDS' },
+  { href: '/about', label: 'ABOUT' },
+  { href: '/contact', label: 'CONTACT' },
+];
+---
+
+<header class="fixed top-0 left-0 right-0 z-header bg-bg/80 backdrop-blur-md border-b border-border" data-header>
+  <div class="mx-auto max-w-[1536px] px-6 py-4 flex items-center justify-between">
+    <!-- Logo / Brand -->
+    <a href="/" class="flex items-center gap-3 text-display font-display font-bold text-fg hover:text-gold transition-colors duration-300" aria-label="ARUNS CREATION — Home">
+      <span class="text-gold" aria-hidden="true">▲</span>
+      <span class="tracking-widest text-sm">{brandName}</span>
+      <span class="hidden sm:inline-block w-px h-6 bg-border mx-2"></span>
+      <span class="text-caption text-fg-subtle tracking-wider">FILMMAKER · DIRECTOR · EDITOR · CINEMATOGRAPHER</span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden md:flex items-center gap-8" aria-label="Main navigation">
+      {navItems.map(item => (
+        <a
+          href={item.href}
+          class="relative text-caption font-medium text-fg-muted hover:text-gold transition-colors duration-300 after:absolute after:bottom-[-4px] after:left-0 after:right-0 after:h-[1px] after:bg-gold after:scale-x-0 after:origin-center after:transition-transform after:duration-300 hover:after:scale-x-100"
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Mobile menu button -->
+    <button
+      class="md:hidden p-2 rounded-full bg-bg-elevated border border-border hover:border-gold hover:text-gold transition-all duration-300"
+      aria-label="Open menu"
+      data-mobile-menu-toggle
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="md:hidden fixed inset-0 z-[35] bg-bg/95 backdrop-blur-sm translate-y-full opacity-0 pointer-events-none transition-all duration-500 ease-out-expo" data-mobile-menu>
+    <div class="flex flex-col items-center justify-center h-full gap-8 px-6">
+      {navItems.map(item => (
+        <a
+          href={item.href}
+          class="text-display-sm font-display font-bold text-fg hover:text-gold transition-colors duration-300"
+        >
+          {item.label}
+        </a>
+      ))}
+      <a
+        href="https://www.instagram.com/aruniyerr"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-secondary mt-4"
+      >
+        FOLLOW @ARUNIYERR
+      </a>
+    </div>
+    <button class="absolute top-6 right-6 p-2 text-fg-muted hover:text-gold transition-colors" aria-label="Close menu" data-mobile-menu-close>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<script is:inline>
+  // Mobile menu toggle - only runs in browser
+  if (typeof document !== 'undefined') {
+    const toggle = document.querySelector('[data-mobile-menu-toggle]');
+    const menu = document.querySelector('[data-mobile-menu]');
+    const close = document.querySelector('[data-mobile-menu-close]');
+
+    if (toggle && menu && close) {
+      toggle.addEventListener('click', () => {
+        menu.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
+        menu.classList.add('translate-y-0', 'opacity-100');
+        document.body.style.overflow = 'hidden';
+      });
+
+      const closeMenu = () => {
+        menu.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+        menu.classList.remove('translate-y-0', 'opacity-100');
+        document.body.style.overflow = '';
+      };
+
+      close.addEventListener('click', closeMenu);
+      menu.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+    }
+
+    // Header scroll state
+    const header = document.querySelector('[data-header]');
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const current = window.scrollY;
+      if (current > 100) {
+        header?.classList.add('bg-bg/95', 'shadow-[0_4px_40px_rgba(0,0,0,0.3)]');
+      } else {
+        header?.classList.remove('bg-bg/95', 'shadow-[0_4px_40px_rgba(0,0,0,0.3)]');
+      }
+      lastScroll = current;
+    }, { passive: true });
+  }
+</script>
+
+<style is:global>
+  @media (prefers-reduced-motion: reduce) {
+    [data-mobile-menu] {
+      transition: none !important;
+    }
+  }
+</style>

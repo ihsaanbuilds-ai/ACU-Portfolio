@@ -1,0 +1,12 @@
+{
+  "title": "ADHOORI — INSTAGRAM POST",
+  "slug": "adhoori-instagram",
+  "year": 2023,
+  "category": "social",
+  "thumbnail": "/assets/designs/adhoori-instagram-thumb.webp",
+  "images": ["/assets/designs/adhoori-instagram.webp"],
+  "client": "Independent Project",
+  "description": "Instagram post adaptation of Adhoori poster.",
+  "featured": false,
+  "tags": ["social", "instagram", "poster"]
+}

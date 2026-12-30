@@ -1,0 +1,75 @@
+---
+// Base.astro — Root HTML shell with View Transitions, fonts, meta
+import { SITE } from '@/utils/seo';
+---
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Primary Meta -->
+    <title>{SITE.title}</title>
+    <meta name="description" content={SITE.description} />
+    <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={SITE.title} />
+    <meta property="og:description" content={SITE.description} />
+    <meta property="og:image" content={SITE.ogImage} />
+    <meta property="og:url" content={SITE.url} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={SITE.title} />
+    <meta name="twitter:description" content={SITE.description} />
+    <meta name="twitter:image" content={SITE.ogImage} />
+
+    <!-- JSON-LD injected per page -->
+    <slot name="json-ld" />
+
+    <!-- View Transitions -->
+    <script is:inline>
+      if (typeof document !== 'undefined' && !document.startViewTransition) {
+        document.documentElement.classList.add('no-view-transitions');
+      }
+    </script>
+
+    <!-- Global styles -->
+    <link rel="stylesheet" href="/src/styles/global.css" />
+  </head>
+  <body class="bg-bg text-fg font-body antialiased">
+    <!-- Film grain overlay -->
+    <div class="film-grain" aria-hidden="true"></div>
+
+    <!-- View Transition wrapper -->
+    <main id="main-content" class="relative z-content">
+      <slot />
+    </main>
+
+    <!-- Magnetic Cursor (injected by client script) -->
+    <div id="magnetic-cursor-root"></div>
+
+    <!-- Film gauge scroll indicator -->
+    <div class="film-gauge" aria-hidden="true" role="progressbar" aria-label="Page scroll progress">
+      <div class="film-gauge__progress" style="height: 0%"></div>
+      <div class="film-gauge__marker"></div>
+    </div>
+
+    <!-- Hydration scripts -->
+    <script type="module" src="/src/entry/client-entry.ts"></script>
+  </body>
+</html>

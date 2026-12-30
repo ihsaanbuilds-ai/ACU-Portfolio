@@ -1,0 +1,213 @@
+---
+// index.astro — Home page with immersive 3D CinemaStageCanvas
+import Page from '@/layouts/Page.astro';
+import { getCollection } from 'astro:content';
+import { generatePersonJsonLd, generateWebSiteJsonLd, SITE } from '@/utils/seo';
+import { CinemaStageCanvas } from '@/components/home/CinemaStageCanvas';
+
+const cinematic = await getCollection('cinematic');
+const client = await getCollection('client');
+const shortFilm = await getCollection('shortFilm');
+const awards = await getCollection('award');
+
+const allWork = [...cinematic, ...client, ...shortFilm];
+const featuredWork = allWork.filter(w => w.data.featured).slice(0, 4);
+const featuredAwards = awards.filter(a => a.data.featured).slice(0, 3);
+
+const featuredImages = featuredWork.map(w => w.data.thumbnail);
+const jsonLd = [generatePersonJsonLd(), generateWebSiteJsonLd()];
+---
+
+<Page
+  title={SITE.title}
+  description={SITE.description}
+  transition="default"
+  jsonLd={jsonLd}
+>
+  <!-- HERO: 3D Cinema Stage Canvas -->
+  <section class="relative min-h-screen" aria-labelledby="hero-title">
+    <CinemaStageCanvas 
+      client:visible 
+      featuredImages={featuredImages}
+      ambientVideoSrc="/assets/videos/cinematic/ambient-loop.webm"
+    />
+
+    <!-- Hero Content Overlay -->
+    <div class="absolute inset-0 z-content flex flex-col items-center justify-center px-6">
+      <div class="text-center max-w-4xl">
+        <h1 id="hero-title" class="text-display-lg text-fg mb-6 split-text" data-split="lines" style="opacity: 0;">
+          <span class="text-gold">ARUNS</span> CREATION
+        </h1>
+        <p class="text-body-lg text-fg-muted mb-10 max-w-2xl mx-auto split-text" data-split="lines" style="opacity: 0;">
+          "Every frame has a story. How to tell it."
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 split-text" data-split="chars" style="opacity: 0;">
+          <a href="/work" class="btn btn-primary text-base px-8 py-4" data-magnetic-label="play">
+            EXPLORE WORK
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#showreel" class="btn btn-secondary text-base px-8 py-4" data-magnetic-label="watch">
+            WATCH SHOWREEL
+          </a>
+        </div>
+      </div>
+
+      <!-- Scroll indicator -->
+      <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-fg-subtle animate-bounce-subtle" style="animation: bounceSubtle 2s ease-in-out infinite;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        <span class="text-caption tracking-widest">SCROLL</span>
+      </div>
+    </div>
+
+    <!-- Reduced motion fallback -->
+    <div class="reduce-motion-fallback absolute inset-0 z-content flex flex-col items-center justify-center px-6 bg-bg" style="display: none;">
+      <div class="text-center max-w-4xl">
+        <h1 class="text-display-lg text-fg mb-6"><span class="text-gold">ARUNS</span> CREATION</h1>
+        <p class="text-body-lg text-fg-muted mb-10 max-w-2xl mx-auto">"Every frame has a story. How to tell it."</p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="/work" class="btn btn-primary text-base px-8 py-4">EXPLORE WORK</a>
+          <a href="#showreel" class="btn btn-secondary text-base px-8 py-4">WATCH SHOWREEL</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOWREEL MODAL TRIGGER -->
+  <section id="showreel" class="section relative" aria-labelledby="showreel-title">
+    <div class="section-inner">
+      <div class="relative max-w-5xl mx-auto">
+        <div class="video-wrapper group relative cursor-pointer" data-showreel-trigger>
+          <div class="video-poster" style="background-image: url('/assets/posters/showreel.jpg');"></div>
+          <button class="video-play-btn" aria-label="Play showreel" data-magnetic-label="play">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
+          </button>
+          <div class="absolute bottom-6 left-6 right-6 flex items-center justify-between text-sm text-fg-muted">
+            <span>ARUNS CREATION — SHOWREEL 2024</span>
+            <span class="font-mono">2:45</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-STEP PROCESS (Pinned Scroll Section) -->
+  <section class="section relative" aria-labelledby="process-title">
+    <div class="section-inner">
+      <div class="max-w-4xl mx-auto text-center mb-16">
+        <h2 id="process-title" class="text-display-md text-fg mb-4 split-text" data-split="lines" style="opacity: 0;">THE PROCESS</h2>
+        <p class="text-body-lg text-fg-muted split-text" data-split="lines" style="opacity: 0;">Four principles. Every project. No exceptions.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" data-process-grid>
+        {[
+          { step: 1, title: 'LEARN', desc: 'Understand the brand, audience, trends, and the purpose behind every project.', icon: 'book-open' },
+          { step: 2, title: 'ENGAGE', desc: 'Create ideas and content that connect with people and feel meaningful.', icon: 'heart' },
+          { step: 3, title: 'ANALYSIS', desc: 'Study what works, find opportunities, and improve the creative approach.', icon: 'bar-chart-2' },
+          { step: 4, title: 'DELIVER', desc: 'Turn ideas into quality creative work that communicates and creates impact.', icon: 'check-circle-2' },
+        ].map(p => (
+          <article class="card card-interactive group relative overflow-hidden p-8" data-process-card={p.step} data-magnetic-label="inspect">
+            <div class="absolute inset-0 bg-gradient-to-br from-gold/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div class="relative z-10">
+              <div class="text-gold text-6xl font-display font-bold mb-4 tracking-tighter group-hover:translate-x-2 transition-transform">{p.step}</div>
+              <h3 class="text-display-sm text-fg mb-3">{p.title}</h3>
+              <p class="text-body text-fg-muted">{p.desc}</p>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500"></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED WORK STRIP (Velocity-skewed horizontal scroll) -->
+  <section class="section relative" aria-labelledby="featured-title">
+    <div class="section-inner">
+      <div class="flex items-end justify-between mb-10">
+        <div>
+          <h2 id="featured-title" class="text-display-md text-fg split-text" data-split="lines" style="opacity: 0;">FEATURED WORK</h2>
+          <p class="text-body text-fg-muted mt-2">Selected projects across cinematic, commercial & short film</p>
+        </div>
+        <a href="/work" class="btn btn-ghost text-caption tracking-wider" data-magnetic-label="next">VIEW ALL</a>
+      </div>
+
+      <div class="relative" data-featured-strip>
+        <div class="flex gap-6 overflow-x-auto scrollbar-hide pb-6 -mx-6 px-6" data-scroll-velocity>
+          {featuredWork.map((work, i) => (
+            <article class="card card-interactive relative flex-shrink-0 w-[380px] sm:w-[420px]" data-featured-card={i} data-magnetic-label="inspect">
+              <div class="video-wrapper relative overflow-hidden">
+                <div class="video-poster" style="background-image: url('{work.data.thumbnail}');"></div>
+                <button class="video-play-btn" aria-label={`Play ${work.data.title}`} data-magnetic-label="play">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
+                </button>
+              </div>
+              <div class="p-5">
+                <div class="flex items-center gap-2 text-caption text-gold mb-2">{work.collection === 'cinematic' ? 'CINEMATIC' : work.collection === 'client' ? 'CLIENT' : 'SHORT FILM'}</div>
+                <h3 class="text-display-sm text-fg mb-1 group-hover:text-gold transition-colors">{work.data.title}</h3>
+                <p class="text-caption text-fg-muted">{work.data.year}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AWARDS MARQUEE -->
+  <section class="section relative border-t border-border" aria-labelledby="awards-title">
+    <div class="section-inner">
+      <div class="max-w-4xl mx-auto text-center mb-12">
+        <h2 id="awards-title" class="text-display-md text-fg split-text" data-split="lines" style="opacity: 0;">RECOGNITION</h2>
+      </div>
+
+      <div class="relative" data-awards-marquee>
+        <div class="overflow-hidden">
+          <div class="flex gap-8 animate-marquee" style="animation: marquee 30s linear infinite;">
+            {awards.map(award => (
+              <div class="flex-shrink-0 w-[280px] sm:w-[320px]" data-magnetic-label="inspect">
+                <article class="card card-3d-tilt card-interactive p-6">
+                  <div class="card-inner">
+                    <div class="aspect-square relative overflow-hidden rounded-lg mb-4">
+                      <img src={award.data.image} alt={award.data.imageAlt || award.data.title} class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+                    </div>
+                    <h3 class="text-display-sm text-fg mb-1">{award.data.title}</h3>
+                    <p class="text-caption text-gold">{award.data.year}</p>
+                    <p class="text-body-sm text-fg-muted mt-2">{award.data.category}</p>
+                  </div>
+                </article>
+              </div>
+            ))}
+            {/* Duplicate for seamless loop */}
+            {awards.map(award => (
+              <div class="flex-shrink-0 w-[280px] sm:w-[320px]" data-magnetic-label="inspect">
+                <article class="card card-3d-tilt card-interactive p-6">
+                  <div class="card-inner">
+                    <div class="aspect-square relative overflow-hidden rounded-lg mb-4">
+                      <img src={award.data.image} alt={award.data.imageAlt || award.data.title} class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+                    </div>
+                    <h3 class="text-display-sm text-fg mb-1">{award.data.title}</h3>
+                    <p class="text-caption text-gold">{award.data.year}</p>
+                    <p class="text-body-sm text-fg-muted mt-2">{award.data.category}</p>
+                  </div>
+                </article>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<style is:global>
+  @keyframes bounceSubtle {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .animate-marquee { will-change: transform; }
+</style>

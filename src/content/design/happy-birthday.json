@@ -1,0 +1,12 @@
+{
+  "title": "HAPPIEST BIRTHDAY",
+  "slug": "happy-birthday",
+  "year": 2021,
+  "category": "story",
+  "thumbnail": "/assets/designs/happy-birthday-thumb.webp",
+  "images": ["/assets/designs/happy-birthday.webp"],
+  "client": "Personal",
+  "description": "Birthday Instagram story design.",
+  "featured": false,
+  "tags": ["story", "birthday", "personal"]
+}

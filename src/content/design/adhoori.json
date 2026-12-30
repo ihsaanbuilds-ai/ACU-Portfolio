@@ -1,0 +1,12 @@
+{
+  "title": "ADHOORI",
+  "slug": "adhoori",
+  "year": 2023,
+  "category": "poster",
+  "thumbnail": "/assets/designs/adhoori-thumb.webp",
+  "images": ["/assets/designs/adhoori.webp"],
+  "client": "Independent Project",
+  "description": "Poster design for 'Adhoori' — an incomplete story visual.",
+  "featured": true,
+  "tags": ["poster", "art", "independent"]
+}

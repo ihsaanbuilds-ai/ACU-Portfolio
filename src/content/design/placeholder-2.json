@@ -1,0 +1,12 @@
+{
+  "title": "DESIGN PROJECT 2",
+  "slug": "design-project-2",
+  "year": 2019,
+  "category": "presentation",
+  "thumbnail": "/assets/designs/design-project-2-thumb.webp",
+  "images": ["/assets/designs/design-project-2.webp"],
+  "client": "Confidential",
+  "description": "Confidential presentation design.",
+  "featured": false,
+  "tags": ["presentation"]
+}

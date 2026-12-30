@@ -1,0 +1,224 @@
+---
+// about.astro — About page with bio, process, scroll-scrubbed AI manifesto, tools, awards
+import Page from '@/layouts/Page.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { SITE, generateBreadcrumbJsonLd, generatePersonJsonLd } from '@/utils/seo';
+
+const siteData = await getEntry('site', 'site');
+const awards = await getCollection('award');
+const featuredAwards = awards.filter(a => a.data.featured).slice(0, 3);
+
+const breadcrumbLd = generateBreadcrumbJsonLd([
+  { name: 'Home', url: '/' },
+  { name: 'About', url: '/about' },
+]);
+const personLd = generatePersonJsonLd();
+const jsonLd = [breadcrumbLd, personLd];
+---
+
+<Page
+  title="ABOUT — ARUNS CREATION"
+  description="Arunnaraayanan R. Iyer — Filmmaker, Director, Editor, Cinematographer. Learn about the process, philosophy, and tools behind ARUNS CREATION."
+  transition="curtain"
+  jsonLd={jsonLd}
+>
+  <!-- HERO -->
+  <section class="section relative min-h-[60vh] flex items-center" aria-labelledby="about-hero-title">
+    <div class="section-inner">
+      <div class="max-w-3xl">
+        <h1 id="about-hero-title" class="text-display-lg text-fg mb-6 split-text" data-split="lines" style="opacity: 0;">
+          <span class="text-gold">ARUNS</span> CREATION
+        </h1>
+        <p class="text-body-lg text-fg-muted mb-10 split-text" data-split="lines" style="opacity: 0;">
+          {siteData?.data.tagline || "Every frame has a story. How to tell it."}
+        </p>
+        <p class="text-body text-fg-muted max-w-2xl split-text" data-split="lines" style="opacity: 0;">
+          {siteData?.data.bio || "I'm a filmmaker driven by a singular obsession: every frame has a story, and the craft lies in how you tell it."}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section class="section relative border-t border-border" aria-labelledby="roles-title">
+    <div class="section-inner">
+      <div class="flex flex-wrap gap-3 mb-12" role="list" aria-label="Roles">
+        {siteData?.data.roles?.map((role, i) => (
+          <span role="listitem" class="px-6 py-3 text-caption font-medium text-fg-muted border border-border rounded-full bg-bg-elevated/50 hover:border-gold hover:text-gold transition-all duration-300" style="animation-delay: {i * 100}ms;">
+            {role}
+          </span>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section relative" aria-labelledby="process-title">
+    <div class="section-inner">
+      <header class="text-center mb-16 max-w-3xl mx-auto">
+        <h2 id="process-title" class="text-display-md text-fg mb-4 split-text" data-split="lines" style="opacity: 0;">THE PROCESS</h2>
+        <p class="text-body-lg text-fg-muted split-text" data-split="lines" style="opacity: 0;">Four principles. Every project. No exceptions.</p>
+      </header>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" data-process-grid>
+        {siteData?.data.process?.map((step, i) => (
+          <article class="card card-interactive relative overflow-hidden p-8" data-process-card={step.step} data-magnetic-label="inspect">
+            <div class="absolute inset-0 bg-gradient-to-br from-gold/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div class="relative z-10">
+              <div class="text-gold text-6xl font-display font-bold mb-4 tracking-tighter group-hover:translate-x-2 transition-transform">{step.step}</div>
+              <h3 class="text-display-sm text-fg mb-3">{step.title}</h3>
+              <p class="text-body text-fg-muted">{step.description}</p>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500"></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- AI PHILOSOPHY — Scroll-Scrubbed Word Reveal -->
+  <section class="section relative border-t border-border" aria-labelledby="ai-title">
+    <div class="section-inner">
+      <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-12">
+          <h2 id="ai-title" class="text-display-md text-fg mb-4 split-text" data-split="lines" style="opacity: 0;">AI & CREATIVE TECHNOLOGY</h2>
+        </header>
+        <div class="prose prose-invert max-w-none" style="font-family: var(--font-body);">
+          <p class="text-body-lg text-fg-muted leading-relaxed" id="ai-manifesto" data-scroll-scrub-words>
+            {siteData?.data.aiPhilosophy || "I use AI as an extension of my creative process to explore ideas, develop visual concepts, experiment with styles, create references, and bring early-stage thoughts closer to a finished vision. Rather than replacing creativity, I use AI as a tool to expand possibilities, experiment faster, and discover new ways of storytelling and visual expression. The human eye still decides what feels right — AI just helps me get there with more paths to explore."}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="section relative" aria-labelledby="tools-title">
+    <div class="section-inner">
+      <header class="text-center mb-12">
+        <h2 id="tools-title" class="text-display-md text-fg mb-4 split-text" data-split="lines" style="opacity: 0;">TOOLS BEHIND THE VISION</h2>
+      </header>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" data-tools-grid>
+        {siteData?.data.tools?.map((tool, i) => (
+          <div class="card p-5 flex items-center gap-4 group" style="animation-delay: {i * 50}ms;">
+            <div class="w-12 h-12 rounded-xl bg-gold/10 flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-bg transition-colors duration-300">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                {tool.icon === 'clapperboard' && <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/><path d="M4 4h16"/><path d="M4 20h16"/><line x1="12" y1="8" x2="12" y2="16"/>}
+                {tool.icon === 'film' && <polygon points="23 7 16 12 23 17 23 7"/><rect x="2" y="6" width="12" height="12" rx="2"/><line x1="2" y1="12" x2="14" y2="12"/>}
+                {tool.icon === 'layers' && <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>}
+                {tool.icon === 'box' && <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>}
+                {tool.icon === 'cube' && <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>}
+                {tool.icon === 'sparkles' && <path d="M12 3v1"/><path d="M12 20v1"/><path d="M3 12h1"/><path d="M20 12h1"/><path d="M18.4 4.6l.7.7"/><path d="M5.6 18.4l.7.7"/><path d="M4.6 18.4l.7-.7"/><path d="M18.4 5.6l.7-.7"/>}
+                {tool.icon === 'play-circle' && <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>}
+                {tool.icon === 'zap' && <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>}
+                {tool.icon === 'music' && <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>}
+                {tool.icon === 'share-2' && <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>}
+              </svg>
+            </div>
+            <div>
+              <h4 class="text-body font-medium text-fg">{tool.name}</h4>
+              <p class="text-caption text-fg-muted capitalize">{tool.category}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- AWARDS CAROUSEL -->
+  <section class="section relative border-t border-border" aria-labelledby="awards-title">
+    <div class="section-inner">
+      <header class="text-center mb-12">
+        <h2 id="awards-title" class="text-display-md text-fg split-text" data-split="lines" style="opacity: 0;">RECOGNITION</h2>
+      </header>
+      <div class="relative" data-awards-carousel>
+        <div class="flex gap-8 overflow-x-auto scrollbar-hide pb-6 -mx-6 px-6" data-carousel-track>
+          {featuredAwards.map(award => (
+            <article class="card card-3d-tilt card-interactive p-6 flex-shrink-0 w-[320px]" data-magnetic-label="inspect">
+              <div class="card-inner">
+                <div class="aspect-square relative overflow-hidden rounded-lg mb-4">
+                  <img src={award.data.image} alt={award.data.imageAlt || award.data.title} class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+                </div>
+                <h3 class="text-display-sm text-fg mb-1">{award.data.title}</h3>
+                <p class="text-caption text-gold">{award.data.year}</p>
+                <p class="text-body-sm text-fg-muted mt-2">{award.data.category}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+      <div class="text-center mt-8">
+        <a href="/awards" class="btn btn-secondary" data-magnetic-label="next">VIEW ALL AWARDS</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PDF DOWNLOADS -->
+  <section class="section relative" aria-labelledby="downloads-title">
+    <div class="section-inner">
+      <header class="text-center mb-12">
+        <h2 id="downloads-title" class="text-display-md text-fg split-text" data-split="lines" style="opacity: 0;">DOWNLOADS</h2>
+      </header>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="/assets/pdfs/portfolio.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-magnetic-label="external">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          PORTFOLIO PDF
+        </a>
+        <a href="/assets/pdfs/social-links.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-magnetic-label="external">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          SOCIAL LINKS PDF
+        </a>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<script is:inline>
+  // About page client-side initialization
+  if (typeof window !== 'undefined') {
+    // Initial reveals for split text
+    if (window.gsap) {
+      gsap.utils.toArray('[data-split="lines"]').forEach(el => {
+        gsap.fromTo(el.querySelectorAll('.split-line .line-inner'), { yPercent: 100 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: el, start: 'top 85%' } });
+      });
+
+      gsap.utils.toArray('[data-process-card]').forEach((card, i) => {
+        gsap.fromTo(card, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', delay: i * 0.1, scrollTrigger: { trigger: card, start: 'top 85%' } });
+      });
+
+      // Scroll-scrubbed AI manifesto word reveal
+      const manifesto = document.getElementById('ai-manifesto');
+      if (manifesto && window.SplitType) {
+        const split = new SplitType(manifesto, { types: 'words', wordClass: 'scroll-word' });
+        const words = manifesto.querySelectorAll('.scroll-word');
+        
+        gsap.fromTo(words, { opacity: 0.2, scale: 0.95 }, {
+          opacity: 1,
+          scale: 1,
+          duration: 0.3,
+          ease: 'power2.out',
+          stagger: 0.02,
+          scrollTrigger: {
+            trigger: manifesto,
+            start: 'top 80%',
+            end: 'bottom 20%',
+            scrub: 1,
+          }
+        });
+      }
+
+      // Awards carousel velocity skew
+      const track = document.querySelector('[data-carousel-track]');
+      if (track) {
+        let velocity = 0;
+        let lastX = 0;
+        track.addEventListener('scroll', () => {
+          velocity = track.scrollLeft - lastX;
+          lastX = track.scrollLeft;
+          const skew = gsap.utils.clamp(-3, 3, velocity * 0.15);
+          track.style.transform = `skewX(${skew}deg)`;
+        }, { passive: true });
+      }
+    }
+  }
+</script>

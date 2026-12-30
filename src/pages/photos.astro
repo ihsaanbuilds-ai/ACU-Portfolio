@@ -1,0 +1,209 @@
+---
+// photos.astro — BTS photos with horizontal 35mm contact-sheet strip
+import Page from '@/layouts/Page.astro';
+import { getCollection } from 'astro:content';
+import { SITE, generateBreadcrumbJsonLd } from '@/utils/seo';
+
+const photos = await getCollection('photo');
+const sortedPhotos = [...photos].sort((a, b) => b.data.year - a.data.year);
+
+const jsonLd = generateBreadcrumbJsonLd([
+  { name: 'Home', url: '/' },
+  { name: 'Photos', url: '/photos' },
+]);
+---
+
+<Page
+  title="PHOTOS — ARUNS CREATION"
+  description="Behind-the-scenes, portraits, and candid moments from ARUNS CREATION productions."
+  transition="curtain"
+  jsonLd={jsonLd}
+>
+  <section class="section relative" aria-labelledby="photos-title">
+    <div class="section-inner">
+      <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12">
+        <div>
+          <h1 id="photos-title" class="text-display-lg text-fg mb-4 split-text" data-split="lines" style="opacity: 0;">PHOTOS</h1>
+          <p class="text-body-lg text-fg-muted max-w-xl split-text" data-split="lines" style="opacity: 0;">
+            Behind-the-scenes, portraits, and candid moments from set.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Photo categories" data-photo-filters>
+          {['all', 'behind-the-scenes', 'portrait', 'candid', 'location', 'gear'].map((cat, i) => (
+            <button
+              role="tab"
+              aria-selected={i === 0}
+              data-filter={cat}
+              class="px-4 py-2 text-caption font-medium text-fg-muted hover:text-gold transition-colors duration-300 border border-border hover:border-gold rounded-full bg-bg-elevated/50"
+            >
+              {cat === 'all' ? 'ALL' : cat.toUpperCase().replace('-', ' ')}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <!-- 35mm Contact Sheet Strip (Horizontal Scroll) -->
+      <div class="relative" data-photos-strip>
+        <div class="flex gap-4 overflow-x-auto scrollbar-hide pb-6 -mx-6 px-6" data-photos-track>
+          {sortedPhotos.map((photo, index) => (
+            <article class="card card-interactive flex-shrink-0 w-[300px] sm:w-[350px] relative group" data-photo-card={photo.data.category} data-slug={photo.data.slug} data-magnetic-label="inspect" style="opacity: 0; transform: translateY(30px);">
+              <div class="aspect-[3/4] relative overflow-hidden">
+                <img
+                  src={photo.data.image}
+                  alt={photo.data.title}
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  loading="lazy"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-bg/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                  <button class="w-full btn btn-primary text-sm" data-magnetic-label="expand">VIEW</button>
+                </div>
+                {/* Film strip perforations */}
+                <div class="absolute top-0 left-0 right-0 h-2 bg-bg flex items-center justify-between px-2 pointer-events-none" aria-hidden="true">
+                  {Array.from({ length: 12 }).map((_, i) => (
+                    <div key={i} class="w-1 h-1 bg-border rounded" />
+                  ))}
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-2 bg-bg flex items-center justify-between px-2 pointer-events-none" aria-hidden="true">
+                  {Array.from({ length: 12 }).map((_, i) => (
+                    <div key={i} class="w-1 h-1 bg-border rounded" />
+                  ))}
+                </div>
+              </div>
+              <div class="p-4">
+                <div class="flex items-center gap-2 text-caption text-gold mb-2">{photo.data.category?.toUpperCase().replace('-', ' ')}</div>
+                <h3 class="text-display-sm text-fg mb-1 group-hover:text-gold transition-colors">{photo.data.title}</h3>
+                <p class="text-caption text-fg-muted">{photo.data.year}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      {sortedPhotos.length === 0 && (
+        <div class="text-center py-20 text-fg-muted">
+          <p class="text-body-lg">No photos found.</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Lightbox Modal -->
+  <div class="fixed inset-0 z-modal hidden items-center justify-center bg-bg/95 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Photo lightbox" data-photo-lightbox>
+    <button class="absolute top-6 right-6 p-2 text-fg-muted hover:text-gold transition-colors" aria-label="Close lightbox" data-lightbox-close>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+    <button class="absolute left-6 top-1/2 -translate-y-1/2 p-2 text-fg-muted hover:text-gold transition-colors hidden sm:block" aria-label="Previous" data-lightbox-prev>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <button class="absolute right-6 top-1/2 -translate-y-1/2 p-2 text-fg-muted hover:text-gold transition-colors hidden sm:block" aria-label="Next" data-lightbox-next>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+    <div class="relative max-w-4xl w-full mx-6">
+      <img src="" alt="" class="w-full h-auto" data-lightbox-image>
+      <div class="mt-4 text-center">
+        <h3 class="text-display-sm text-fg" data-lightbox-title></h3>
+        <p class="text-caption text-fg-muted mt-1" data-lightbox-meta></p>
+      </div>
+    </div>
+  </div>
+</Page>
+
+<script is:inline>
+  // Photos page client-side initialization
+  if (typeof window !== 'undefined') {
+    // Filter tabs
+    const filterButtons = document.querySelectorAll('[data-photo-filters] button');
+    const cards = document.querySelectorAll('[data-photo-card]');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        
+        filterButtons.forEach(b => {
+          b.setAttribute('aria-selected', b === btn);
+          b.classList.toggle('bg-gold/10', b === btn);
+          b.classList.toggle('border-gold', b === btn);
+          b.classList.toggle('text-gold', b === btn);
+          b.classList.toggle('text-fg-muted', b !== btn);
+        });
+
+        cards.forEach(card => {
+          const category = card.dataset.photoCard;
+          const shouldShow = filter === 'all' || category === filter;
+          card.style.display = shouldShow ? 'block' : 'none';
+        });
+      });
+    });
+
+    // Lightbox
+    const lightbox = document.querySelector('[data-photo-lightbox]');
+    const lightboxImage = lightbox?.querySelector('[data-lightbox-image]');
+    const lightboxTitle = lightbox?.querySelector('[data-lightbox-title]');
+    const lightboxMeta = lightbox?.querySelector('[data-lightbox-meta]');
+
+    function openLightbox(photo: any) {
+      if (!lightbox || !photo) return;
+      lightboxImage.src = photo.image;
+      lightboxImage.alt = photo.title;
+      lightboxTitle.textContent = photo.title;
+      lightboxMeta.textContent = `${photo.category?.toUpperCase().replace('-', ' ')} · ${photo.year}`;
+      
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox?.classList.add('hidden');
+      lightbox?.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    cards.forEach(card => {
+      card.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('button')) return;
+        const img = card.querySelector('img');
+        if (img && lightbox) {
+          lightboxImage.src = img.src;
+          lightboxImage.alt = img.alt || '';
+          lightboxTitle.textContent = card.querySelector('h3')?.textContent || '';
+          lightboxMeta.textContent = card.querySelector('p')?.textContent || '';
+          lightbox.classList.remove('hidden');
+          lightbox.classList.add('flex');
+          document.body.style.overflow = 'hidden';
+        }
+      });
+    });
+
+    lightbox?.querySelector('[data-lightbox-close]')?.addEventListener('click', closeLightbox);
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (lightbox?.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    // Horizontal scroll velocity skew
+    const track = document.querySelector('[data-photos-track]');
+    if (track && window.gsap) {
+      let velocity = 0;
+      let lastX = 0;
+      track.addEventListener('scroll', () => {
+        velocity = track.scrollLeft - lastX;
+        lastX = track.scrollLeft;
+        const skew = gsap.utils.clamp(-3, 3, velocity * 0.15);
+        track.style.transform = `skewX(${skew}deg)`;
+      }, { passive: true });
+    }
+
+    // Initial reveal
+    if (window.gsap) {
+      gsap.fromTo(cards, { y: 60, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05,
+        scrollTrigger: { trigger: '[data-photos-track]', start: 'top 85%' }
+      });
+    }
+  }
+</script>

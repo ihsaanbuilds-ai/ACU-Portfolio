@@ -1,0 +1,12 @@
+{
+  "title": "HOME",
+  "slug": "home",
+  "year": 2022,
+  "category": "poster",
+  "thumbnail": "/assets/designs/home-thumb.webp",
+  "images": ["/assets/designs/home.webp"],
+  "client": "Independent Project",
+  "description": "Conceptual poster exploring the idea of 'home'.",
+  "featured": false,
+  "tags": ["poster", "conceptual", "art"]
+}

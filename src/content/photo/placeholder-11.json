@@ -1,0 +1,10 @@
+{
+  "title": "GEAR 2",
+  "slug": "gear-2",
+  "year": 2020,
+  "image": "/assets/photos/gear-2.webp",
+  "thumbnail": "/assets/photos/gear-2-thumb.webp",
+  "category": "gear",
+  "description": "Drone setup for aerial shots.",
+  "featured": false
+}

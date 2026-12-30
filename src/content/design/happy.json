@@ -1,0 +1,12 @@
+{
+  "title": "HAPPY",
+  "slug": "happy",
+  "year": 2021,
+  "category": "poster",
+  "thumbnail": "/assets/designs/happy-thumb.webp",
+  "images": ["/assets/designs/happy.webp"],
+  "client": "Independent Project",
+  "description": "Minimal poster — 'Happy'.",
+  "featured": false,
+  "tags": ["poster", "minimal", "typography"]
+}

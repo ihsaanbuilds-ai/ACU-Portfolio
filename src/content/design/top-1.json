@@ -1,0 +1,12 @@
+{
+  "title": "TOP",
+  "slug": "top-1",
+  "year": 2021,
+  "category": "social",
+  "thumbnail": "/assets/designs/top-1-thumb.webp",
+  "images": ["/assets/designs/top-1.webp"],
+  "client": "Independent Project",
+  "description": "Instagram story design — 'Top' perspective.",
+  "featured": false,
+  "tags": ["social", "story", "instagram"]
+}

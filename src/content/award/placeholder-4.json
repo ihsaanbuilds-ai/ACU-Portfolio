@@ -1,0 +1,11 @@
+{
+  "title": "AWARD 7",
+  "slug": "award-7",
+  "year": 2020,
+  "category": "Photography",
+  "image": "/assets/awards/award-7.jpg",
+  "description": "Recognition for excellence in photography.",
+  "issuer": "Photography Society",
+  "featured": false,
+  "imageAlt": "Photography award certificate"
+}

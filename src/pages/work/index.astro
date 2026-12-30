@@ -1,0 +1,207 @@
+---
+// work/index.astro — Work archive with filter tabs, URL sync, GSAP Flip
+import Page from '@/layouts/Page.astro';
+import { getCollection } from 'astro:content';
+import { SITE, generateBreadcrumbJsonLd } from '@/utils/seo';
+
+const cinematic = await getCollection('cinematic');
+const client = await getCollection('client');
+const shortFilm = await getCollection('shortFilm');
+
+const allWork = [...cinematic, ...client, ...shortFilm].sort((a, b) => b.data.year - a.data.year);
+
+const categories = [
+  { key: 'all', label: 'ALL', count: allWork.length },
+  { key: 'cinematic', label: 'CINEMATIC', count: cinematic.length },
+  { key: 'client', label: 'CLIENT', count: client.length },
+  { key: 'short-film', label: 'SHORT FILM', count: shortFilm.length },
+];
+
+const jsonLd = generateBreadcrumbJsonLd([
+  { name: 'Home', url: '/' },
+  { name: 'Work', url: '/work' },
+]);
+---
+
+<Page
+  title="WORK — ARUNS CREATION"
+  description="Explore cinematic edits, commercial client work, and award-winning short films by Arunnaraayanan R. Iyer."
+  transition="curtain"
+  jsonLd={jsonLd}
+>
+  <section class="section relative" aria-labelledby="work-title">
+    <div class="section-inner">
+      <header class="mb-16">
+        <h1 id="work-title" class="text-display-lg text-fg mb-4 split-text" data-split="lines" style="opacity: 0;">WORK</h1>
+        <p class="text-body-lg text-fg-muted max-w-2xl split-text" data-split="lines" style="opacity: 0;">
+          Selected projects across narrative, commercial, and experimental formats.
+        </p>
+      </header>
+
+      <!-- Filter Tabs with URL Sync -->
+      <div class="flex flex-wrap gap-3 mb-12" role="tablist" aria-label="Work categories" data-filter-tabs>
+        {categories.map((cat, i) => (
+          <button
+            role="tab"
+            aria-selected={i === 0}
+            aria-controls={`panel-${cat.key}`}
+            id={`tab-${cat.key}`}
+            data-filter={cat.key}
+            class="px-6 py-3 text-caption font-medium text-fg-muted hover:text-gold transition-colors duration-300 border border-border hover:border-gold rounded-full bg-bg-elevated/50 relative overflow-hidden before:absolute before:inset-0 before:bg-gold/10 before:scale-x-0 before:origin-center before:transition-transform hover:before:scale-x-100"
+          >
+            <span class="relative z-10">{cat.label}</span>
+            <span class="relative z-10 ml-2 px-2 py-0.5 text-[0.65rem] font-mono text-gold/60 bg-gold/10 rounded-full">{cat.count}</span>
+          </button>
+        ))}
+      </div>
+
+      <!-- Work Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-work-grid role="tabpanel" id="panel-all" aria-labelledby="tab-all">
+        {allWork.map((work, index) => (
+          <article class="card card-interactive group relative overflow-hidden" data-work-card={work.collection} data-category={work.collection} data-slug={work.data.slug} data-magnetic-label="inspect" style="opacity: 0; transform: translateY(30px);">
+            <a href={`/project/${work.data.slug}`} class="absolute inset-0 z-10" aria-label={`View ${work.data.title}`}></a>
+            <div class="video-wrapper relative overflow-hidden">
+              <div class="video-poster" style="background-image: url('{work.data.thumbnail}');"></div>
+              <button class="video-play-btn" aria-label={`Play ${work.data.title}`} data-magnetic-label="play">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
+              </button>
+              <div class="absolute top-4 left-4">
+                <span class="px-3 py-1 text-[0.65rem] font-mono text-fg bg-bg/90 backdrop-blur-sm rounded-full border border-border capitalize">
+                  {work.collection === 'cinematic' ? 'Cinematic' : work.collection === 'client' ? 'Client' : 'Short Film'}
+                </span>
+              </div>
+            </div>
+            <div class="p-5">
+              <h3 class="text-display-sm text-fg mb-1 group-hover:text-gold transition-colors">{work.data.title}</h3>
+              <div class="flex items-center gap-4 text-caption text-fg-muted">
+                <span>{work.data.year}</span>
+                {work.collection === 'client' && work.data.client && <span>· {work.data.client}</span>}
+                <span class="font-mono">{work.data.duration}</span>
+              </div>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500"></div>
+          </article>
+        ))}
+      </div>
+
+      {allWork.length === 0 && (
+        <div class="text-center py-20 text-fg-muted">
+          <p class="text-body-lg">No projects found.</p>
+        </div>
+      )}
+    </div>
+  </section>
+</Page>
+
+<script is:inline>
+  // Work page client-side initialization
+  if (typeof window !== 'undefined') {
+    // Filter tabs with GSAP Flip + URL Sync
+    const tabs = document.querySelectorAll('[data-filter-tabs] button');
+    const cards = document.querySelectorAll('[data-work-card]');
+    const grid = document.querySelector('[data-work-grid]');
+
+    let activeFilter = 'all';
+    let isInitializing = true;
+
+    // Read initial filter from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialFilter = urlParams.get('category') || 'all';
+    if (categories.some(c => c.key === initialFilter)) {
+      activeFilter = initialFilter;
+    }
+
+    const categories = [
+      { key: 'all', label: 'ALL' },
+      { key: 'cinematic', label: 'CINEMATIC' },
+      { key: 'client', label: 'CLIENT' },
+      { key: 'short-film', label: 'SHORT FILM' },
+    ];
+
+    function updateURL(filter) {
+      const url = new URL(window.location.href);
+      if (filter === 'all') {
+        url.searchParams.delete('category');
+      } else {
+        url.searchParams.set('category', filter);
+      }
+      window.history.replaceState({}, '', url);
+    }
+
+    function filterCards(filter) {
+      activeFilter = filter;
+      
+      // Update tab states
+      tabs.forEach(tab => {
+        const isActive = tab.dataset.filter === filter;
+        tab.setAttribute('aria-selected', isActive);
+        tab.classList.toggle('bg-gold/10', isActive);
+        tab.classList.toggle('border-gold', isActive);
+        tab.classList.toggle('text-gold', isActive);
+        tab.classList.toggle('text-fg-muted', !isActive);
+      });
+
+      updateURL(filter);
+
+      // Animate cards with GSAP Flip
+      if (window.gsap && window.Flip) {
+        const state = window.Flip.getState(cards);
+        
+        cards.forEach(card => {
+          const category = card.dataset.category;
+          const shouldShow = filter === 'all' || category === filter;
+          card.style.display = shouldShow ? 'block' : 'none';
+        });
+
+        window.Flip.from(state, {
+          duration: 0.6,
+          ease: 'expo.out',
+          absolute: true,
+          onEnter: (elements) => {
+            gsap.fromTo(elements, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out', stagger: 0.05 });
+          },
+          onLeave: (elements) => {
+            gsap.to(elements, { opacity: 0, y: -30, duration: 0.3, ease: 'expo.in' });
+          }
+        });
+      } else {
+        // Fallback without GSAP Flip
+        cards.forEach(card => {
+          const category = card.dataset.category;
+          const shouldShow = filter === 'all' || category === filter;
+          card.style.display = shouldShow ? 'block' : 'none';
+          if (shouldShow) {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            requestAnimationFrame(() => {
+              card.style.transition = 'opacity 0.5s, transform 0.5s';
+              card.style.opacity = '1';
+              card.style.transform = 'translateY(0)';
+            });
+          }
+        });
+      }
+    }
+
+    // Initialize with URL filter
+    filterCards(activeFilter);
+    isInitializing = false;
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => filterCards(tab.dataset.filter));
+    });
+
+    // Initial reveal animation
+    if (window.gsap) {
+      gsap.fromTo(cards, { y: 60, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05,
+        scrollTrigger: { trigger: grid, start: 'top 85%' }
+      });
+    }
+
+    // Magnetic cursor labels for work cards
+    cards.forEach(card => {
+      card.dataset.magneticLabel = 'inspect';
+    });
+  }
+</script>

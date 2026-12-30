@@ -1,0 +1,249 @@
+---
+// design.astro — Design gallery with parallax masonry + swipeable lightbox
+import Page from '@/layouts/Page.astro';
+import { getCollection } from 'astro:content';
+import { SITE, generateBreadcrumbJsonLd } from '@/utils/seo';
+
+const designs = await getCollection('design');
+const sortedDesigns = [...designs].sort((a, b) => b.data.year - a.data.year);
+
+const categories = ['all', 'poster', 'presentation', 'social', 'branding', 'calendar', 'story', 'post'];
+
+const jsonLd = generateBreadcrumbJsonLd([
+  { name: 'Home', url: '/' },
+  { name: 'Design', url: '/design' },
+]);
+---
+
+<Page
+  title="DESIGN — ARUNS CREATION"
+  description="Posters, presentations, social media designs, and branding work by ARUNS CREATION."
+  transition="curtain"
+  jsonLd={jsonLd}
+>
+  <section class="section relative" aria-labelledby="design-title">
+    <div class="section-inner">
+      <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12">
+        <div>
+          <h1 id="design-title" class="text-display-lg text-fg mb-4 split-text" data-split="lines" style="opacity: 0;">DESIGN</h1>
+          <p class="text-body-lg text-fg-muted max-w-xl split-text" data-split="lines" style="opacity: 0;">
+            Posters, presentations, social campaigns, and brand identity systems.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Design categories" data-design-filters>
+          {categories.map((cat, i) => (
+            <button
+              role="tab"
+              aria-selected={i === 0}
+              data-filter={cat}
+              class="px-4 py-2 text-caption font-medium text-fg-muted hover:text-gold transition-colors duration-300 border border-border hover:border-gold rounded-full bg-bg-elevated/50"
+            >
+              {cat === 'all' ? 'ALL' : cat.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <!-- Parallax Masonry Grid -->
+      <div class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6" data-design-grid role="tabpanel">
+        {sortedDesigns.map((design, index) => (
+          <article class="card card-interactive break-inside-avoid mb-6 relative group" data-design-card={design.data.category} data-slug={design.data.slug} data-magnetic-label="inspect" style="opacity: 0; transform: translateY(30px);">
+            <div class="aspect-[3/4] relative overflow-hidden">
+              <img
+                src={design.data.thumbnail}
+                alt={design.data.title}
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-bg/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                <button class="w-full btn btn-primary text-sm" data-magnetic-label="expand">VIEW PROJECT</button>
+              </div>
+            </div>
+            <div class="p-4">
+              <div class="flex items-center gap-2 text-caption text-gold mb-2">{design.data.category.toUpperCase()}</div>
+              <h3 class="text-display-sm text-fg mb-1 group-hover:text-gold transition-colors">{design.data.title}</h3>
+              <p class="text-caption text-fg-muted">{design.data.year}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {sortedDesigns.length === 0 && (
+        <div class="text-center py-20 text-fg-muted">
+          <p class="text-body-lg">No designs found.</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Swipeable Lightbox Modal -->
+  <div class="fixed inset-0 z-modal hidden items-center justify-center bg-bg/98 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Design lightbox" data-design-lightbox>
+    <button class="absolute top-6 right-6 p-2 text-fg-muted hover:text-gold transition-colors z-10" aria-label="Close lightbox" data-lightbox-close>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+    <button class="absolute left-6 top-1/2 -translate-y-1/2 p-3 text-fg-muted hover:text-gold transition-colors z-10 hidden sm:block" aria-label="Previous" data-lightbox-prev>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <button class="absolute right-6 top-1/2 -translate-y-1/2 p-3 text-fg-muted hover:text-gold transition-colors z-10 hidden sm:block" aria-label="Next" data-lightbox-next>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+    <div class="relative max-w-5xl w-full mx-6">
+      <div class="relative aspect-[3/4] overflow-hidden rounded-xl">
+        <img src="" alt="" class="w-full h-full object-contain" data-lightbox-image>
+      </div>
+      <div class="mt-4 text-center">
+        <h3 class="text-display-sm text-fg" data-lightbox-title></h3>
+        <p class="text-caption text-fg-muted mt-1" data-lightbox-meta></p>
+        <p class="text-body-sm text-fg-muted mt-2 max-w-2xl mx-auto" data-lightbox-description></p>
+      </div>
+      <div class="flex justify-center gap-2 mt-4" data-lightbox-dots role="tablist" aria-label="Image navigation"></div>
+      <div class="mt-6 flex justify-center gap-4 text-caption text-fg-muted">
+        <kbd class="px-2 py-1 bg-bg-elevated border border-border rounded">←</kbd>
+        <span>Navigate</span>
+        <kbd class="px-2 py-1 bg-bg-elevated border border-border rounded">→</kbd>
+        <kbd class="px-2 py-1 bg-bg-elevated border border-border rounded">Esc</kbd>
+        <span>Close</span>
+      </div>
+    </div>
+  </div>
+</Page>
+
+<script is:inline>
+  // Design page client-side initialization
+  if (typeof window !== 'undefined') {
+    // Filter tabs
+    const filterButtons = document.querySelectorAll('[data-design-filters] button');
+    const cards = document.querySelectorAll('[data-design-card]');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        
+        filterButtons.forEach(b => {
+          b.setAttribute('aria-selected', b === btn);
+          b.classList.toggle('bg-gold/10', b === btn);
+          b.classList.toggle('border-gold', b === btn);
+          b.classList.toggle('text-gold', b === btn);
+          b.classList.toggle('text-fg-muted', b !== btn);
+        });
+
+        cards.forEach(card => {
+          const category = card.dataset.designCard;
+          const shouldShow = filter === 'all' || category === filter;
+          card.style.display = shouldShow ? 'block' : 'none';
+        });
+      });
+    });
+
+    // Lightbox with swipe support
+    const lightbox = document.querySelector('[data-design-lightbox]');
+    const lightboxImage = lightbox?.querySelector('[data-lightbox-image]');
+    const lightboxTitle = lightbox?.querySelector('[data-lightbox-title]');
+    const lightboxMeta = lightbox?.querySelector('[data-lightbox-meta]');
+    const lightboxDescription = lightbox?.querySelector('[data-lightbox-description]');
+    const lightboxDots = lightbox?.querySelector('[data-lightbox-dots]');
+    let currentDesignIndex = 0;
+    let currentImages: string[] = [];
+    let touchStartX = 0;
+
+    function openLightbox(designIndex: number, imageIndex = 0) {
+      const design = sortedDesigns[designIndex];
+      if (!design || !lightbox) return;
+      
+      currentDesignIndex = designIndex;
+      currentImages = design.data.images || [design.data.thumbnail];
+      
+      lightboxImage.src = currentImages[imageIndex];
+      lightboxImage.alt = design.data.title;
+      lightboxTitle.textContent = design.data.title;
+      lightboxMeta.textContent = `${design.data.category.toUpperCase()} · ${design.data.year}`;
+      lightboxDescription.textContent = design.data.description || '';
+      
+      // Update dots
+      lightboxDots.innerHTML = '';
+      currentImages.forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = `w-2 h-2 rounded-full transition-all duration-300 ${i === imageIndex ? 'bg-gold w-6' : 'bg-fg/30 hover:bg-fg/60'}`;
+        dot.setAttribute('role', 'tab');
+        dot.setAttribute('aria-label', `Image ${i + 1}`);
+        dot.addEventListener('click', () => showImage(i));
+        lightboxDots.appendChild(dot);
+      });
+      
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function showImage(index: number) {
+      if (index < 0 || index >= currentImages.length) return;
+      lightboxImage.src = currentImages[index];
+      lightboxDots.querySelectorAll('button').forEach((dot, i) => {
+        dot.className = `w-2 h-2 rounded-full transition-all duration-300 ${i === index ? 'bg-gold w-6' : 'bg-fg/30 hover:bg-fg/60'}`;
+      });
+    }
+
+    function closeLightbox() {
+      lightbox?.classList.add('hidden');
+      lightbox?.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function nextImage() {
+      const next = (currentImages.findIndex((_, i) => lightboxDots.querySelectorAll('button')[i]?.classList.contains('bg-gold')) + 1) % currentImages.length;
+      showImage(next);
+    }
+
+    function prevImage() {
+      const dots = lightboxDots.querySelectorAll('button');
+      const active = Array.from(dots).findIndex(d => d.classList.contains('bg-gold'));
+      showImage((active - 1 + currentImages.length) % currentImages.length);
+    }
+
+    // Click handlers for cards
+    cards.forEach((card, index) => {
+      card.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('button')) return;
+        openLightbox(index);
+      });
+    });
+
+    lightbox?.querySelector('[data-lightbox-close]')?.addEventListener('click', closeLightbox);
+    lightbox?.querySelector('[data-lightbox-prev]')?.addEventListener('click', prevImage);
+    lightbox?.querySelector('[data-lightbox-next]')?.addEventListener('click', nextImage);
+
+    // Swipe support
+    lightbox?.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+
+    lightbox?.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) nextImage();
+        else prevImage();
+      }
+    }, { passive: true });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (lightbox?.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') prevImage();
+      if (e.key === 'ArrowRight') nextImage();
+    });
+
+    // Initial reveal with stagger
+    if (window.gsap) {
+      gsap.fromTo(cards, { y: 60, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05,
+        scrollTrigger: { trigger: '[data-design-grid]', start: 'top 85%' }
+      });
+    }
+  }
+</script>
+
+<script>
+  const sortedDesigns = [];
+</script>

@@ -1,0 +1,11 @@
+{
+  "title": "AWARD 5",
+  "slug": "award-5",
+  "year": 2021,
+  "category": "Editing",
+  "image": "/assets/awards/award-5.jpg",
+  "description": "Recognition for excellence in film editing.",
+  "issuer": "Editors Guild",
+  "featured": false,
+  "imageAlt": "Editing award certificate"
+}

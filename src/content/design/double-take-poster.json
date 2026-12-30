@@ -1,0 +1,12 @@
+{
+  "title": "DOUBLE TAKE — POSTER",
+  "slug": "double-take-poster",
+  "year": 2023,
+  "category": "poster",
+  "thumbnail": "/assets/designs/double-take-poster-thumb.webp",
+  "images": ["/assets/designs/double-take-poster.webp"],
+  "client": "Double Take Film",
+  "description": "Official poster for the award-winning short film Double Take.",
+  "featured": true,
+  "tags": ["poster", "film", "short-film"]
+}

@@ -1,0 +1,92 @@
+---
+// work/cinematic.astro — Cinematic category page (pre-filtered)
+import Page from '@/layouts/Page.astro';
+import { getCollection } from 'astro:content';
+import { SITE, generateBreadcrumbJsonLd } from '@/utils/seo';
+
+const cinematic = await getCollection('cinematic');
+const sortedCinematic = [...cinematic].sort((a, b) => b.data.year - a.data.year);
+
+const jsonLd = generateBreadcrumbJsonLd([
+  { name: 'Home', url: '/' },
+  { name: 'Work', url: '/work' },
+  { name: 'Cinematic', url: '/work/cinematic' },
+]);
+---
+
+<Page
+  title="CINEMATIC — WORK | ARUNS CREATION"
+  description="Personal cinematic edits, travel films, narrative experiments, and visual poetry by ARUNS CREATION."
+  transition="curtain"
+  jsonLd={jsonLd}
+>
+  <section class="section relative" aria-labelledby="cinematic-title">
+    <div class="section-inner">
+      <header class="mb-16">
+        <div class="flex items-center gap-4 mb-4">
+          <a href="/work" class="text-caption text-fg-muted hover:text-gold transition-colors" data-magnetic-label="prev">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            ALL WORK
+          </a>
+          <span class="px-3 py-1 text-[0.65rem] font-mono text-gold bg-gold/10 border border-gold/30 rounded-full">CINEMATIC</span>
+        </div>
+        <h1 id="cinematic-title" class="text-display-lg text-fg mb-4 split-text" data-split="lines" style="opacity: 0;">CINEMATIC EDITS</h1>
+        <p class="text-body-lg text-fg-muted max-w-2xl split-text" data-split="lines" style="opacity: 0;">
+          Personal films, travel narratives, and experimental visuals. Shot, directed, and edited by Arun.
+        </p>
+      </header>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-work-grid>
+        {sortedCinematic.map((work, index) => (
+          <article class="card card-interactive group relative overflow-hidden" data-work-card={work.collection} data-category={work.collection} data-slug={work.data.slug} data-magnetic-label="inspect" style="opacity: 0; transform: translateY(30px);">
+            <a href={`/project/${work.data.slug}`} class="absolute inset-0 z-10" aria-label={`View ${work.data.title}`}></a>
+            <div class="video-wrapper relative overflow-hidden">
+              <div class="video-poster" style="background-image: url('{work.data.thumbnail}');"></div>
+              <button class="video-play-btn" aria-label={`Play ${work.data.title}`} data-magnetic-label="play">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
+              </button>
+              <div class="absolute top-4 left-4">
+                <span class="px-3 py-1 text-[0.65rem] font-mono text-fg bg-bg/90 backdrop-blur-sm rounded-full border border-border">Cinematic</span>
+              </div>
+            </div>
+            <div class="p-5">
+              <h3 class="text-display-sm text-fg mb-1 group-hover:text-gold transition-colors">{work.data.title}</h3>
+              <div class="flex items-center gap-4 text-caption text-fg-muted">
+                <span>{work.data.year}</span>
+                <span class="font-mono">{work.data.duration}</span>
+              </div>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500"></div>
+          </article>
+        ))}
+      </div>
+
+      {sortedCinematic.length === 0 && (
+        <div class="text-center py-20 text-fg-muted">
+          <p class="text-body-lg">No cinematic projects found.</p>
+        </div>
+      )}
+    </div>
+  </section>
+</Page>
+
+<script is:inline>
+  // Cinematic page client-side initialization
+  if (typeof window !== 'undefined') {
+    const cards = document.querySelectorAll('[data-work-card]');
+    const grid = document.querySelector('[data-work-grid]');
+
+    // Initial reveal animation
+    if (window.gsap) {
+      gsap.fromTo(cards, { y: 60, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05,
+        scrollTrigger: { trigger: grid, start: 'top 85%' }
+      });
+    }
+
+    // Magnetic cursor labels
+    cards.forEach(card => {
+      card.dataset.magneticLabel = 'inspect';
+    });
+  }
+</script>

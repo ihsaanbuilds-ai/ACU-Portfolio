@@ -1,0 +1,12 @@
+{
+  "title": "TOP (INSTAGRAM POST)",
+  "slug": "top-2",
+  "year": 2021,
+  "category": "post",
+  "thumbnail": "/assets/designs/top-2-thumb.webp",
+  "images": ["/assets/designs/top-2.webp"],
+  "client": "Independent Project",
+  "description": "Instagram post variant of Top design.",
+  "featured": false,
+  "tags": ["social", "post", "instagram"]
+}

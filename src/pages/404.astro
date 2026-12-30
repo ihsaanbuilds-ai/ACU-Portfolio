@@ -1,0 +1,27 @@
+---
+// 404.astro — Not found page
+import Page from '@/layouts/Page.astro';
+import { SITE } from '@/utils/seo';
+---
+
+<Page
+  title="404 — NOT FOUND | ARUNS CREATION"
+  description="Page not found. Return to ARUNS CREATION homepage."
+  transition="default"
+>
+  <section class="section relative min-h-[70vh] flex items-center justify-center">
+    <div class="section-inner text-center">
+      <div class="max-w-md mx-auto">
+        <div class="text-gold text-9xl font-display font-bold mb-6" style="line-height: 1;">404</div>
+        <h1 class="text-display-md text-fg mb-4">PAGE NOT FOUND</h1>
+        <p class="text-body-lg text-fg-muted mb-10">
+          The page you're looking for doesn't exist or has been moved.
+        </p>
+        <a href="/" class="btn btn-primary" data-magnetic-label="external">
+          RETURN HOME
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</Page>

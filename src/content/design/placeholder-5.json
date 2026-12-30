@@ -1,0 +1,12 @@
+{
+  "title": "DESIGN PROJECT 5",
+  "slug": "design-project-5",
+  "year": 2017,
+  "category": "calendar",
+  "thumbnail": "/assets/designs/design-project-5-thumb.webp",
+  "images": ["/assets/designs/design-project-5.webp"],
+  "client": "Confidential",
+  "description": "Confidential calendar design.",
+  "featured": false,
+  "tags": ["calendar"]
+}

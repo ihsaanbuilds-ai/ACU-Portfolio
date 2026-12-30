@@ -1,0 +1,50 @@
+{
+  "name": "ARUNS CREATION",
+  "tagline": "Every frame has a story. How to tell it.",
+  "fullName": "Arunnaraayanan R. Iyer",
+  "roles": ["Filmmaker", "Director", "Editor", "Cinematographer"],
+  "bio": "I'm a filmmaker driven by a singular obsession: every frame has a story, and the craft lies in how you tell it. Over the years, I've directed, shot, and edited across formats — from award-winning short films and cinematic travel narratives to high-end commercial campaigns for brands like Aditya Birla, Milton, Bodysculptor, and more. My work lives at the intersection of technical precision and emotional resonance. I don't just make videos; I construct cinematic experiences that linger.",
+  "process": [
+    {
+      "step": 1,
+      "title": "LEARN",
+      "description": "Understand the brand, audience, trends, and the purpose behind every project."
+    },
+    {
+      "step": 2,
+      "title": "ENGAGE",
+      "description": "Create ideas and content that connect with people and feel meaningful."
+    },
+    {
+      "step": 3,
+      "title": "ANALYSIS",
+      "description": "Study what works, find opportunities, and improve the creative approach."
+    },
+    {
+      "step": 4,
+      "title": "DELIVER",
+      "description": "Turn ideas into quality creative work that communicates and creates impact."
+    }
+  ],
+  "aiPhilosophy": "I use AI as an extension of my creative process to explore ideas, develop visual concepts, experiment with styles, create references, and bring early-stage thoughts closer to a finished vision. Rather than replacing creativity, I use AI as a tool to expand possibilities, experiment faster, and discover new ways of storytelling and visual expression. The human eye still decides what feels right — AI just helps me get there with more paths to explore.",
+  "tools": [
+    { "name": "DaVinci Resolve Studio", "icon": "clapperboard", "category": "editing" },
+    { "name": "Adobe Premiere Pro", "icon": "film", "category": "editing" },
+    { "name": "After Effects", "icon": "layers", "category": "motion" },
+    { "name": "Cinema 4D", "icon": "box", "category": "3d" },
+    { "name": "Blender", "icon": "cube", "category": "3d" },
+    { "name": "Midjourney", "icon": "sparkles", "category": "ai" },
+    { "name": "Runway Gen-2", "icon": "play-circle", "category": "ai" },
+    { "name": "Topaz Video AI", "icon": "zap", "category": "ai" },
+    { "name": "Pro Tools", "icon": "music", "category": "audio" },
+    { "name": "Frame.io", "icon": "share-2", "category": "production" }
+  ],
+  "social": {
+    "instagram": "https://www.instagram.com/aruniyerr",
+    "youtube": "https://www.youtube.com/@LightCameraActionArun",
+    "linkedin": "https://www.linkedin.com/in/arun-iyer-598180418"
+  },
+  "email": "arun@arunscreation.com",
+  "availability": "Currently available for directing, editing, cinematography & creative direction projects worldwide.",
+  "location": "Mumbai, India"
+}

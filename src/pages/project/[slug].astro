@@ -1,0 +1,539 @@
+---
+// project/[slug].astro — Dynamic project detail page (screening room)
+import Page from '@/layouts/Page.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { SITE, generateBreadcrumbJsonLd, generateVideoObjectJsonLd, secondsToISO8601Duration, formatDateForSchema } from '@/utils/seo';
+
+export async function getStaticPaths() {
+  const allCinematic = await getCollection('cinematic');
+  const allClient = await getCollection('client');
+  const allShortFilm = await getCollection('shortFilm');
+  const allWork = [...allCinematic, ...allClient, ...allShortFilm];
+  
+  return allWork.map(project => ({
+    params: { slug: project.data.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const slug = project.data.slug;
+
+// Fetch collections for related projects
+const allCinematic = await getCollection('cinematic');
+const allClient = await getCollection('client');
+const allShortFilm = await getCollection('shortFilm');
+const allWork = [...allCinematic, ...allClient, ...allShortFilm];
+
+const isCinematic = project.collection === 'cinematic';
+const isClient = project.collection === 'client';
+const isShortFilm = project.collection === 'shortFilm';
+
+const video = project.data.video;
+const durationSeconds = project.data.duration ? project.data.duration.split(':').reduce((acc, time) => 60 * acc + +time) : 0;
+
+const breadcrumbLd = generateBreadcrumbJsonLd([
+  { name: 'Home', url: '/' },
+  { name: 'Work', url: '/work' },
+  { name: project.data.title, url: `/project/${slug}` },
+]);
+const videoLd = generateVideoObjectJsonLd({
+  title: project.data.title,
+  description: project.data.description || '',
+  thumbnailUrl: video.poster,
+  contentUrl: video.mp4 || video.webm || video.hls,
+  embedUrl: video.youtubeId ? `https://www.youtube.com/embed/${video.youtubeId}` : undefined,
+  uploadDate: formatDateForSchema(`${project.data.year}-01-01`),
+  duration: secondsToISO8601Duration(durationSeconds),
+  authorName: SITE.name,
+  authorUrl: SITE.url,
+  genre: isClient ? 'Commercial' : isShortFilm ? 'Short Film' : 'Cinematic',
+  tags: project.data.tags,
+});
+const jsonLd = [breadcrumbLd, videoLd];
+---
+
+<Page
+  title={`${project.data.title} — ARUNS CREATION`}
+  description={project.data.description || `Watch ${project.data.title} by ARUNS CREATION`}
+  ogImage={video.poster}
+  transition="iris"
+  jsonLd={jsonLd}
+>
+  <section class="section relative min-h-screen" aria-labelledby="project-title">
+    <div class="section-inner">
+      <!-- Back Link -->
+      <a href="/work" class="mb-8 inline-flex items-center gap-2 text-caption text-fg-muted hover:text-gold transition-colors duration-300" data-magnetic-label="prev">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        BACK TO WORK
+      </a>
+
+      <div class="grid lg:grid-cols-12 gap-8">
+        <!-- Video Player (8 cols) -->
+        <div class="lg:col-span-8">
+          <div class="video-wrapper relative" data-cinema-player>
+            <!-- Blur Poster Placeholder (loads instantly) -->
+            {video.poster && (
+              <div class="video-poster blur-lg" style="background-image: url('{video.poster}'); filter: blur(40px); transform: scale(1.1);"></div>
+            )}
+            <!-- Sharp Poster -->
+            <div class="video-poster" style="background-image: url('{video.poster}');"></div>
+            
+            <!-- Video Element -->
+            <video
+              class="w-full h-full object-cover"
+              preload="metadata"
+              playsinline
+              controls
+              data-player-video
+              poster={video.poster}
+              disablePictureInPicture={false}
+              controlsList="nodownload"
+            >
+              {video.hls && <source src={video.hls} type="application/vnd.apple.mpegurl" />}
+              {video.webm && <source src={video.webm} type="video/webm" />}
+              {video.mp4 && <source src={video.mp4} type="video/mp4" />}
+              <track kind="captions" label="English" srcLang="en" default />
+              Your browser does not support the video tag.
+            </video>
+            
+            <!-- Custom Controls Overlay -->
+            <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-bg/95 via-bg/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" data-player-controls>
+              <div class="flex items-center gap-4 max-w-5xl mx-auto">
+                <!-- Play/Pause -->
+                <button class="video-play-btn p-3" aria-label="Play" data-player-play data-magnetic-label="play">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
+                </button>
+                <button class="video-play-btn p-3 hidden" aria-label="Pause" data-player-pause data-magnetic-label="play">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                </button>
+                
+                <!-- Progress Bar -->
+                <div class="flex-1 h-1 bg-border rounded-full relative cursor-pointer" data-player-progress role="slider" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100">
+                  <div class="h-full bg-gold rounded-full" style="width: 0%;" data-player-progress-fill></div>
+                  <div class="absolute top-1/2 left-0 w-3 h-3 -translate-x-1/2 -translate-y-1/2 bg-gold rounded-full opacity-0 hover:opacity-100 transition-opacity" data-player-progress-handle></div>
+                </div>
+                
+                <!-- Time Display -->
+                <div class="flex items-center gap-1 text-[0.65rem] font-mono text-fg-muted" data-player-time>
+                  <span data-player-current>0:00</span> / <span data-player-duration>0:00</span>
+                </div>
+                
+                <!-- Volume -->
+                <div class="flex items-center gap-2" data-player-volume>
+                  <button class="p-2 text-fg-muted hover:text-gold transition-colors" aria-label="Mute" data-player-mute data-magnetic-label="play">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  </button>
+                  <button class="p-2 text-fg-muted hover:text-gold transition-colors hidden" aria-label="Unmute" data-player-unmute data-magnetic-label="play">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
+                  </button>
+                  <input type="range" min="0" max="1" step="0.1" value="1" class="w-24 h-1 bg-border rounded-full appearance-none accent-gold cursor-pointer" data-player-volume-slider aria-label="Volume">
+                </div>
+                
+                <!-- Playback Rate -->
+                <select class="px-2 py-1 text-[0.65rem] font-mono text-fg bg-bg-elevated border border-border rounded-lg appearance-none bg-[url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23eab308%22 stroke-width=%222%22><polyline points=%226 9 12 15 18 9%22></polyline></svg>')] bg-right-2 bg-no-repeat pr-6" data-player-rate aria-label="Playback speed">
+                  <option value="0.5">0.5×</option>
+                  <option value="0.75">0.75×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.25">1.25×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2×</option>
+                </select>
+                
+                <!-- Picture-in-Picture -->
+                <button class="p-2 text-fg-muted hover:text-gold transition-colors" aria-label="Picture in Picture" data-player-pip data-magnetic-label="expand">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M8 8h8v8H8z"/></svg>
+                </button>
+                
+                <!-- Fullscreen -->
+                <button class="p-2 text-fg-muted hover:text-gold transition-colors" aria-label="Fullscreen" data-player-fullscreen data-magnetic-label="expand">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                </button>
+                
+                <!-- Theater Mode -->
+                <button class="p-2 text-fg-muted hover:text-gold transition-colors" aria-label="Theater mode" data-player-theater data-magnetic-label="expand">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3"/><path d="M4 15h16"/><path d="M4 9h16"/></svg>
+                </button>
+              </div>
+            </div>
+            
+            <!-- Custom Play Button (center) -->
+            <button class="video-play-btn" aria-label={`Play ${project.data.title}`} data-player-play-main data-magnetic-label="play">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
+            </button>
+            
+            <!-- Loading Indicator -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 hidden" data-player-loading aria-hidden="true">
+              <div class="w-12 h-12 border-3 border-gold/30 border-t-gold rounded-full animate-spin"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metadata Sidebar (4 cols) -->
+        <aside class="lg:col-span-4 space-y-6" aria-label="Project details">
+          <!-- Category Badge -->
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 text-[0.65rem] font-mono text-fg bg-bg-elevated border border-border rounded-full capitalize">
+              {isCinematic ? 'Cinematic' : isClient ? 'Client' : 'Short Film'}
+            </span>
+            {isClient && project.data.client && (
+              <span class="px-3 py-1 text-[0.65rem] font-mono text-gold bg-gold/10 border border-gold/30 rounded-full">
+                {project.data.client}
+              </span>
+            )}
+          </div>
+
+          <h1 id="project-title" class="text-display-md text-fg">{project.data.title}</h1>
+          
+          <div class="flex flex-wrap items-center gap-4 text-caption text-fg-muted border-t border-border pt-4">
+            <span>{project.data.year}</span>
+            <span class="font-mono">{project.data.duration}</span>
+            {isClient && project.data.role && (
+              <span class="flex items-center gap-1">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/><path d="M4 4h16"/><path d="M4 20h16"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
+                {project.data.role.join(', ')}
+              </span>
+            )}
+          </div>
+
+          {project.data.description && (
+            <div class="prose prose-invert max-w-none text-body text-fg-muted leading-relaxed">
+              <p>{project.data.description}</p>
+            </div>
+          )}
+
+          {isClient && project.data.testimonial && (
+            <blockquote class="border-l-2 border-gold pl-4 italic text-body text-fg-muted">
+              "&quot;{project.data.testimonial}&quot;"
+            </blockquote>
+          )}
+
+          <!-- Tags -->
+          {project.data.tags && project.data.tags.length > 0 && (
+            <div class="flex flex-wrap gap-2">
+              {project.data.tags.map(tag => (
+                <span class="px-3 py-1 text-[0.65rem] font-mono text-fg-subtle bg-bg-elevated border border-border rounded-full">{tag}</span>
+              ))}
+            </div>
+          )}
+
+          <!-- Share -->
+          <div class="border-t border-border pt-4">
+            <span class="text-caption text-fg-muted mr-3">SHARE</span>
+            <div class="flex items-center gap-2">
+              <button class="p-2 text-fg-muted hover:text-gold transition-colors" aria-label="Copy link" data-share-copy data-magnetic-label="external">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </button>
+              <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(project.data.title)}&url=${encodeURIComponent(SITE.url + '/project/' + slug)}`} target="_blank" rel="noopener noreferrer" class="p-2 text-fg-muted hover:text-gold transition-colors" aria-label="Share on Twitter" data-magnetic-label="external">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Projects -->
+  <section class="section relative border-t border-border" aria-labelledby="related-title">
+    <div class="section-inner">
+      <header class="flex items-end justify-between mb-10">
+        <h2 id="related-title" class="text-display-md text-fg split-text" data-split="lines" style="opacity: 0;">RELATED PROJECTS</h2>
+        <a href="/work" class="btn btn-ghost text-caption tracking-wider" data-magnetic-label="next">VIEW ALL</a>
+      </header>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-related-grid>
+        {allWork
+          .filter(p => p.data.slug !== slug)
+          .filter(p => p.collection === project.collection || p.data.tags?.some((t: string) => project.data.tags?.includes(t)))
+          .slice(0, 3)
+          .map((related, i) => (
+            <article class="card card-interactive relative overflow-hidden" data-related-card={i} data-magnetic-label="inspect">
+              <a href={`/project/${related.data.slug}`}>
+                <div class="video-wrapper relative overflow-hidden">
+                  <div class="video-poster" style="background-image: url('{related.data.thumbnail}');"></div>
+                  <button class="video-play-btn" aria-label={`Play ${related.data.title}`} data-magnetic-label="play">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
+                  </button>
+                </div>
+                <div class="p-5">
+                  <div class="flex items-center gap-2 text-caption text-gold mb-2">{related.collection === 'cinematic' ? 'CINEMATIC' : related.collection === 'client' ? 'CLIENT' : 'SHORT FILM'}</div>
+                  <h3 class="text-display-sm text-fg mb-1 group-hover:text-gold transition-colors">{related.data.title}</h3>
+                  <p class="text-caption text-fg-muted">{related.data.year}</p>
+                </div>
+              </a>
+              <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500"></div>
+            </article>
+          ))}
+      </div>
+    </div>
+  </section>
+</Page>
+
+<script is:inline>
+  // Project detail page client-side initialization
+  if (typeof window !== 'undefined') {
+    // ============================================================================
+    // CINEMA PLAYER — Enhanced with custom controls, PiP, keyboard shortcuts
+    // ============================================================================
+    const playerWrapper = document.querySelector('[data-cinema-player]');
+    const video = playerWrapper?.querySelector('[data-player-video]');
+    const playBtn = playerWrapper?.querySelector('[data-player-play]');
+    const pauseBtn = playerWrapper?.querySelector('[data-player-pause]');
+    const playBtnMain = playerWrapper?.querySelector('[data-player-play-main]');
+    const loading = playerWrapper?.querySelector('[data-player-loading]');
+    const poster = playerWrapper?.querySelector('.video-poster');
+    const controls = playerWrapper?.querySelector('[data-player-controls]');
+    const progressBar = playerWrapper?.querySelector('[data-player-progress]');
+    const progressFill = playerWrapper?.querySelector('[data-player-progress-fill]');
+    const progressHandle = playerWrapper?.querySelector('[data-player-progress-handle]');
+    const currentTimeEl = playerWrapper?.querySelector('[data-player-current]');
+    const durationEl = playerWrapper?.querySelector('[data-player-duration]');
+    const muteBtn = playerWrapper?.querySelector('[data-player-mute]');
+    const unmuteBtn = playerWrapper?.querySelector('[data-player-unmute]');
+    const volumeSlider = playerWrapper?.querySelector('[data-player-volume-slider]');
+    const rateSelect = playerWrapper?.querySelector('[data-player-rate]');
+    const pipBtn = playerWrapper?.querySelector('[data-player-pip]');
+    const fullscreenBtn = playerWrapper?.querySelector('[data-player-fullscreen]');
+    const theaterBtn = playerWrapper?.querySelector('[data-player-theater]');
+
+    let isSeeking = false;
+    let theaterMode = false;
+
+    function formatTime(seconds: number): string {
+      if (isNaN(seconds)) return '0:00';
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function updateProgress() {
+      if (!video || !progressFill || !currentTimeEl || !durationEl) return;
+      const percent = (video.currentTime / video.duration) * 100;
+      progressFill.style.width = `${percent}%`;
+      if (progressHandle) progressHandle.style.left = `${percent}%`;
+      currentTimeEl.textContent = formatTime(video.currentTime);
+      durationEl.textContent = formatTime(video.duration);
+    }
+
+    function togglePlayPause() {
+      if (!video) return;
+      if (video.paused) {
+        video.play();
+      } else {
+        video.pause();
+      }
+    }
+
+    function syncPlayPauseUI() {
+      if (!video || !playBtn || !pauseBtn || !playBtnMain) return;
+      const isPlaying = !video.paused;
+      playBtn.classList.toggle('hidden', isPlaying);
+      pauseBtn.classList.toggle('hidden', !isPlaying);
+      playBtnMain.style.display = isPlaying ? 'none' : 'flex';
+    }
+
+    if (video) {
+      // Poster handling
+      video.addEventListener('play', () => {
+        poster?.classList.add('loaded');
+        syncPlayPauseUI();
+      });
+
+      video.addEventListener('pause', () => {
+        if (video.currentTime === 0) {
+          poster?.classList.remove('loaded');
+        }
+        syncPlayPauseUI();
+      });
+
+      video.addEventListener('waiting', () => loading?.classList.remove('hidden'));
+      video.addEventListener('canplay', () => loading?.classList.add('hidden'));
+
+      video.addEventListener('timeupdate', updateProgress);
+      video.addEventListener('loadedmetadata', updateProgress);
+      video.addEventListener('volumechange', () => {
+        if (volumeSlider) volumeSlider.value = String(video.volume);
+        muteBtn?.classList.toggle('hidden', video.muted);
+        unmuteBtn?.classList.toggle('hidden', !video.muted);
+      });
+
+      video.addEventListener('ratechange', () => {
+        if (rateSelect) rateSelect.value = String(video.playbackRate);
+      });
+
+      video.addEventListener('click', togglePlayPause);
+
+      // Play/Pause buttons
+      playBtn?.addEventListener('click', (e) => { e.stopPropagation(); togglePlayPause(); });
+      pauseBtn?.addEventListener('click', (e) => { e.stopPropagation(); togglePlayPause(); });
+      playBtnMain?.addEventListener('click', (e) => { e.stopPropagation(); togglePlayPause(); });
+
+      // Progress bar seeking
+      progressBar?.addEventListener('click', (e) => {
+        if (!video) return;
+        const rect = progressBar.getBoundingClientRect();
+        const percent = (e.clientX - rect.left) / rect.width;
+        video.currentTime = percent * video.duration;
+      });
+
+      progressBar?.addEventListener('mousedown', () => { isSeeking = true; });
+      document.addEventListener('mouseup', () => { isSeeking = false; });
+      document.addEventListener('mousemove', (e) => {
+        if (!isSeeking || !video || !progressBar) return;
+        const rect = progressBar.getBoundingClientRect();
+        const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        video.currentTime = percent * video.duration;
+      });
+
+      // Volume
+      muteBtn?.addEventListener('click', () => { if (video) video.muted = true; });
+      unmuteBtn?.addEventListener('click', () => { if (video) video.muted = false; });
+      volumeSlider?.addEventListener('input', (e) => { if (video) video.volume = parseFloat((e.target as HTMLInputElement).value); });
+
+      // Playback rate
+      rateSelect?.addEventListener('change', (e) => { if (video) video.playbackRate = parseFloat((e.target as HTMLSelectElement).value); });
+
+      // Picture-in-Picture
+      pipBtn?.addEventListener('click', async () => {
+        if (!video) return;
+        try {
+          if (document.pictureInPictureElement === video) {
+            await document.exitPictureInPicture();
+          } else {
+            await video.requestPictureInPicture();
+          }
+        } catch {}
+      });
+
+      // Fullscreen
+      fullscreenBtn?.addEventListener('click', () => {
+        if (!video) return;
+        if (document.fullscreenElement === playerWrapper) {
+          document.exitFullscreen();
+        } else {
+          playerWrapper?.requestFullscreen();
+        }
+      });
+
+      // Theater Mode
+      theaterBtn?.addEventListener('click', () => {
+        theaterMode = !theaterMode;
+        document.body.classList.toggle('theater-mode', theaterMode);
+        theaterBtn.style.color = theaterMode ? '#eab308' : '';
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (!playerWrapper?.contains(document.activeElement) && document.activeElement !== video) return;
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
+        
+        switch (e.code) {
+          case 'Space':
+            e.preventDefault();
+            togglePlayPause();
+            break;
+          case 'ArrowRight':
+            e.preventDefault();
+            video.currentTime = Math.min(video.currentTime + (e.shiftKey ? 30 : 10), video.duration);
+            break;
+          case 'ArrowLeft':
+            e.preventDefault();
+            video.currentTime = Math.max(video.currentTime - (e.shiftKey ? 30 : 10), 0);
+            break;
+          case 'ArrowUp':
+            e.preventDefault();
+            video.volume = Math.min(video.volume + 0.1, 1);
+            break;
+          case 'ArrowDown':
+            e.preventDefault();
+            video.volume = Math.max(video.volume - 0.1, 0);
+            break;
+          case 'KeyF':
+            e.preventDefault();
+            fullscreenBtn?.click();
+            break;
+          case 'KeyM':
+            e.preventDefault();
+            video.muted = !video.muted;
+            break;
+          case 'KeyP':
+            e.preventDefault();
+            pipBtn?.click();
+            break;
+          case 'KeyT':
+            e.preventDefault();
+            theaterBtn?.click();
+            break;
+          case 'Comma':
+            e.preventDefault();
+            video.playbackRate = Math.max(0.25, video.playbackRate - 0.25);
+            break;
+          case 'Period':
+            e.preventDefault();
+            video.playbackRate = Math.min(2, video.playbackRate + 0.25);
+            break;
+        }
+      });
+
+      // Show controls on hover
+      playerWrapper?.addEventListener('mouseenter', () => controls?.classList.add('opacity-100'));
+      playerWrapper?.addEventListener('mouseleave', () => controls?.classList.remove('opacity-100'));
+    }
+
+    // Copy link
+    document.querySelector('[data-share-copy]')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        const btn = document.querySelector('[data-share-copy]');
+        const original = btn?.innerHTML;
+        if (btn) {
+          btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>';
+          btn.style.color = '#22c55e';
+          setTimeout(() => {
+            if (btn) {
+              btn.innerHTML = original || '';
+              btn.style.color = '';
+            }
+          }, 2000);
+        }
+      } catch {}
+    });
+
+    // Related projects reveal
+    if (window.gsap) {
+      gsap.utils.toArray('[data-related-card]').forEach((card, i) => {
+        gsap.fromTo(card, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', delay: i * 0.1, scrollTrigger: { trigger: card, start: 'top 85%' } });
+      });
+
+      gsap.utils.toArray('[data-split="lines"]').forEach(el => {
+        gsap.fromTo(el.querySelectorAll('.split-line .line-inner'), { yPercent: 100 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: el, start: 'top 85%' } });
+      });
+    }
+  }
+</script>
+
+<style>
+  /* Theater mode styles */
+  .theater-mode .section,
+  .theater-mode header,
+  .theater-mode footer,
+  .theater-mode aside {
+    display: none !important;
+  }
+  .theater-mode [data-cinema-player] {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 9999 !important;
+    background: #0a0a0b !important;
+  }
+  .theater-mode [data-player-controls] {
+    opacity: 1 !important;
+  }
+  .theater-mode .video-wrapper {
+    border-radius: 0 !important;
+  }
+</style>

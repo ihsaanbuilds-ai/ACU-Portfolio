@@ -1,0 +1,11 @@
+{
+  "title": "AWARD 4",
+  "slug": "award-4",
+  "year": 2021,
+  "category": "Cinematography",
+  "image": "/assets/awards/award-4.jpg",
+  "description": "Recognition for excellence in cinematography.",
+  "issuer": "Film Association",
+  "featured": false,
+  "imageAlt": "Cinematography award certificate"
+}

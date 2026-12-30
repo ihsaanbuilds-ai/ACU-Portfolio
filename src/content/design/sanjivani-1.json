@@ -1,0 +1,12 @@
+{
+  "title": "SANJIVANI JR. COLLEGE — 1",
+  "slug": "sanjivani-1",
+  "year": 2023,
+  "category": "poster",
+  "thumbnail": "/assets/designs/sanjivani-1-thumb.webp",
+  "images": ["/assets/designs/sanjivani-1.webp"],
+  "client": "Sanjivani Jr. College",
+  "description": "Admission campaign poster for Sanjivani Jr. College.",
+  "featured": true,
+  "tags": ["education", "poster", "campaign"]
+}

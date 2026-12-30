@@ -1,0 +1,12 @@
+{
+  "title": "DESIGN PROJECT 4",
+  "slug": "design-project-4",
+  "year": 2018,
+  "category": "poster",
+  "thumbnail": "/assets/designs/design-project-4-thumb.webp",
+  "images": ["/assets/designs/design-project-4.webp"],
+  "client": "Confidential",
+  "description": "Confidential poster design.",
+  "featured": false,
+  "tags": ["poster"]
+}

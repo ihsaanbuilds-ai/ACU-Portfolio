@@ -1,0 +1,163 @@
+---
+// awards.astro — Awards showcase with 3D tilt cards + modal detail
+import Page from '@/layouts/Page.astro';
+import { getCollection } from 'astro:content';
+import { SITE, generateBreadcrumbJsonLd } from '@/utils/seo';
+
+const awards = await getCollection('award');
+const sortedAwards = [...awards].sort((a, b) => b.data.year - a.data.year);
+
+const jsonLd = generateBreadcrumbJsonLd([
+  { name: 'Home', url: '/' },
+  { name: 'Awards', url: '/awards' },
+]);
+---
+
+<Page
+  title="AWARDS — ARUNS CREATION"
+  description="Awards and recognition for filmmaking, direction, cinematography, editing, and storytelling."
+  transition="curtain"
+  jsonLd={jsonLd}
+>
+  <section class="section relative" aria-labelledby="awards-title">
+    <div class="section-inner">
+      <header class="text-center mb-16 max-w-3xl mx-auto">
+        <h1 id="awards-title" class="text-display-lg text-fg mb-4 split-text" data-split="lines" style="opacity: 0;">AWARDS</h1>
+        <p class="text-body-lg text-fg-muted split-text" data-split="lines" style="opacity: 0;">
+          Recognition for excellence in storytelling, film direction, cinematography, editing, and visual arts.
+        </p>
+      </header>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-awards-grid>
+        {sortedAwards.map((award, index) => (
+          <article class="card card-3d-tilt card-interactive p-6 group relative" data-award-card={award.data.slug} data-magnetic-label="inspect" style="opacity: 0; transform: translateY(30px);">
+            <div class="card-inner">
+              <div class="aspect-square relative overflow-hidden rounded-lg mb-4">
+                <img
+                  src={award.data.image}
+                  alt={award.data.imageAlt || award.data.title}
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  loading="lazy"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-bg/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                  <button class="w-full btn btn-primary text-sm" data-magnetic-label="expand">VIEW DETAILS</button>
+                </div>
+              </div>
+              <h3 class="text-display-sm text-fg mb-1">{award.data.title}</h3>
+              <p class="text-caption text-gold">{award.data.year}</p>
+              <p class="text-body-sm text-fg-muted mt-2 line-clamp-2">{award.data.category}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {sortedAwards.length === 0 && (
+        <div class="text-center py-20 text-fg-muted">
+          <p class="text-body-lg">No awards found.</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Award Detail Modal -->
+  <div class="fixed inset-0 z-modal hidden items-center justify-center bg-bg/95 backdrop-blur-sm p-6" role="dialog" aria-modal="true" aria-label="Award details" data-award-modal>
+    <button class="absolute top-6 right-6 p-2 text-fg-muted hover:text-gold transition-colors" aria-label="Close modal" data-modal-close>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+    <div class="max-w-2xl w-full">
+      <div class="aspect-square relative overflow-hidden rounded-lg mb-6">
+        <img src="" alt="" class="w-full h-full object-cover" data-modal-image>
+      </div>
+      <h3 class="text-display-md text-fg mb-2" data-modal-title></h3>
+      <p class="text-caption text-gold mb-4" data-modal-year></p>
+      <p class="text-body text-fg-muted mb-4" data-modal-category></p>
+      <p class="text-body text-fg-muted" data-modal-description></p>
+      <p class="text-caption text-fg-subtle mt-4" data-modal-issuer></p>
+    </div>
+  </div>
+</Page>
+
+<script is:inline>
+  // Awards page client-side initialization
+  if (typeof window !== 'undefined') {
+    const cards = document.querySelectorAll('[data-award-card]');
+    const modal = document.querySelector('[data-award-modal]');
+    const modalImage = modal?.querySelector('[data-modal-image]');
+    const modalTitle = modal?.querySelector('[data-modal-title]');
+    const modalYear = modal?.querySelector('[data-modal-year]');
+    const modalCategory = modal?.querySelector('[data-modal-category]');
+    const modalDescription = modal?.querySelector('[data-modal-description]');
+    const modalIssuer = modal?.querySelector('[data-modal-issuer]');
+
+    function openModal(award: any) {
+      if (!modal) return;
+      modalImage.src = award.image;
+      modalImage.alt = award.imageAlt || award.title;
+      modalTitle.textContent = award.title;
+      modalYear.textContent = award.year;
+      modalCategory.textContent = award.category;
+      modalDescription.textContent = award.description;
+      modalIssuer.textContent = award.issuer ? `Issued by: ${award.issuer}` : '';
+      
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal?.classList.add('hidden');
+      modal?.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        const slug = card.dataset.awardCard;
+        const award = sortedAwards.find(a => a.data.slug === slug);
+        if (award) openModal(award.data);
+      });
+    });
+
+    modal?.querySelector('[data-modal-close]')?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // 3D tilt effect
+    cards.forEach(card => {
+      const inner = card.querySelector('.card-inner');
+      if (!inner) return;
+      
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = (y - centerY) / 10;
+        const rotateY = (centerX - x) / 10;
+        inner.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
+      
+      card.addEventListener('mouseleave', () => {
+        inner.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+      });
+    });
+
+    // Initial reveal
+    if (window.gsap) {
+      gsap.fromTo(cards, { y: 60, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05,
+        scrollTrigger: { trigger: '[data-awards-grid]', start: 'top 85%' }
+      });
+    }
+  }
+</script>
+
+<script>
+  const sortedAwards = [];
+</script>

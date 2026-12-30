@@ -1,0 +1,12 @@
+{
+  "title": "UNTITLED DESIGN (1)",
+  "slug": "untitled-2",
+  "year": 2021,
+  "category": "poster",
+  "thumbnail": "/assets/designs/untitled-2-thumb.webp",
+  "images": ["/assets/designs/untitled-2.webp"],
+  "client": "Independent Project",
+  "description": "Abstract geometric composition.",
+  "featured": false,
+  "tags": ["poster", "abstract", "geometry"]
+}

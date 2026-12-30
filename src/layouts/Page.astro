@@ -1,0 +1,56 @@
+---
+// Page.astro — Standard page wrapper with View Transitions
+import Base from './Base.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { SITE } from '@/utils/seo';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  transition?: 'default' | 'iris' | 'curtain';
+  jsonLd?: object;
+}
+
+const {
+  title,
+  description = SITE.description,
+  ogImage = SITE.ogImage,
+  transition = 'default',
+  jsonLd,
+} = Astro.props;
+---
+
+<Base
+  title={title}
+  description={description}
+  ogImage={ogImage}
+  transition:name={transition}
+>
+  <slot name="json-ld">
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </slot>
+
+  <Header />
+
+  <main id="main" class="relative" data-lenis-scroll data-gpu-tier="high">
+    <slot />
+  </main>
+
+  <Footer />
+</Base>
+
+<style is:global>
+  [data-lenis-scroll] {
+    overflow: hidden;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  .lenis.lenis-scrolling iframe {
+    pointer-events: none;
+  }
+</style>

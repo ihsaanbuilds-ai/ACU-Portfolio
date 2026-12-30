@@ -1,0 +1,31 @@
+{
+  "title": "DOUBLE TAKE",
+  "slug": "double-take",
+  "year": 2023,
+  "duration": "12:30",
+  "thumbnail": "/assets/posters/double-take.jpg",
+  "video": {
+    "r2Key": "short-film/double-take.mp4",
+    "youtubeId": "",
+    "mp4": "/assets/videos/short-film/double-take.mp4",
+    "webm": "/assets/videos/short-film/double-take.webm",
+    "hls": "/assets/videos/hls/double-take/master.m3u8",
+    "poster": "/assets/posters/double-take.jpg",
+    "hoverClip": "/assets/videos/hover/double-take-hover.webm"
+  },
+  "tags": ["short-film", "award-winning", "narrative", "thriller"],
+  "featured": true,
+  "description": "Award-winning short film about a photographer who captures a moment that changes everything. Winner of Best Short Film at multiple festivals. A thriller that explores perception, truth, and the stories we tell ourselves.",
+  "award": {
+    "title": "Best Short Film",
+    "year": 2023,
+    "category": "Narrative Short"
+  },
+  "credits": {
+    "director": "Arunnaraayanan R. Iyer",
+    "writer": "Arunnaraayanan R. Iyer",
+    "cinematographer": "Arunnaraayanan R. Iyer",
+    "editor": "Arunnaraayanan R. Iyer",
+    "cast": ["Lead Actor 1", "Lead Actor 2", "Supporting Cast"]
+  }
+}
