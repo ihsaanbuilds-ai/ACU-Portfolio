@@ -1,6 +1,7 @@
 // client-entry.ts — Main client-side initialization
 // Lenis smooth scroll, GSAP ScrollTrigger, Magnetic Cursor, WebGL detection
 
+import '@/styles/global.css';
 import { createRoot } from 'react-dom/client';
 import { MagneticCursor } from '@/components/ui/MagneticCursor';
 import { gsap } from 'gsap';
@@ -269,8 +270,8 @@ if ('performance' in window && 'PerformanceObserver' in window) {
 // HOME PAGE INITIALIZATION
 // ============================================================================
 function initHomePage() {
-  // SplitType text animation initialization
-  document.addEventListener('DOMContentLoaded', () => {
+  // Wait for React islands to hydrate, then initialize animations
+  const initAnimations = () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.querySelectorAll('[data-split]').forEach(el => el.style.opacity = '1');
       return;
@@ -278,19 +279,40 @@ function initHomePage() {
 
     // Dynamic import SplitType
     import('split-type').then(({ default: SplitType }) => {
+      // Animate lines
       document.querySelectorAll('[data-split="lines"]').forEach(el => {
-        new SplitType(el, { types: 'lines', lineClass: 'split-line' });
-        const lines = el.querySelectorAll('.split-line .line-inner');
-        gsap.fromTo(lines, { yPercent: 100 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: el, start: 'top 85%' } });
+        try {
+          new SplitType(el, { types: 'lines', lineClass: 'split-line' });
+          const lines = el.querySelectorAll('.split-line .line-inner');
+          if (lines.length > 0) {
+            gsap.fromTo(lines, { yPercent: 100 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: el, start: 'top 85%' } });
+          }
+        } catch (e) {
+          console.warn('[ACU] SplitType lines animation failed:', e);
+        }
       });
 
+      // Animate chars
       document.querySelectorAll('[data-split="chars"]').forEach(el => {
-        new SplitType(el, { types: 'chars', charClass: 'split-char' });
-        const chars = el.querySelectorAll('.split-char');
-        gsap.fromTo(chars, { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'expo.out', stagger: 0.02, scrollTrigger: { trigger: el, start: 'top 85%' } });
+        try {
+          new SplitType(el, { types: 'chars', charClass: 'split-char' });
+          const chars = el.querySelectorAll('.split-char');
+          if (chars.length > 0) {
+            gsap.fromTo(chars, { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'expo.out', stagger: 0.02, scrollTrigger: { trigger: el, start: 'top 85%' } });
+          }
+        } catch (e) {
+          console.warn('[ACU] SplitType chars animation failed:', e);
+        }
       });
-    });
-  });
+    }).catch(e => console.warn('[ACU] SplitType import failed:', e));
+  };
+
+  // Wait for React islands to hydrate, then initialize animations
+  if (document.readyState === 'complete') {
+    initAnimations();
+  } else {
+    window.addEventListener('load', initAnimations);
+  }
 
   // Showreel modal trigger
   document.querySelector('[data-showreel-trigger]')?.addEventListener('click', () => {
@@ -495,6 +517,10 @@ const observer = new MutationObserver(() => {
   }
 });
 
-observer.observe(document.title, { characterData: true, childList: true, subtree: true });
+// Observe document head for title changes (document.title is not a Node)
+const head = document.head || document.getElementsByTagName('head')[0];
+if (head) {
+  observer.observe(head, { characterData: true, childList: true, subtree: true });
+}
 
 console.log('[ACU] Accessibility enhancements loaded');

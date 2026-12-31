@@ -80,10 +80,6 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
     }
   }, []);
 
-  if (gpuTier === 'low') {
-    return <CinemaStageFallback ambientVideoSrc={ambientVideoSrc} />;
-  }
-
   // Scroll-triggered camera progress
   useEffect(() => {
     const trigger = ScrollTrigger.create({
@@ -98,10 +94,14 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
     return () => trigger.kill();
   }, []);
 
+  // Always render the container, but conditionally render the canvas
+  const shouldShowFallback = gpuTier === 'low';
+  const shouldShowCanvas = showCanvas && !shouldShowFallback;
+
   return (
     <div id="cinema-stage-canvas" className="fixed inset-0 -z-10" style={{ touchAction: 'none' }}>
       {/* Loading indicator - visible while Three.js loads */}
-      {!canvasReady && (
+      {!canvasReady && showCanvas && !shouldShowFallback && (
         <div className="absolute inset-0 flex items-center justify-center z-10 bg-bg" style={{ zIndex: 9 }}>
           <div className="text-center">
             <div className="w-16 h-16 border-4 border-gold/30 border-t-gold rounded-full animate-spin mx-auto mb-4" />
@@ -111,7 +111,11 @@ export function CinemaStageCanvas({ featuredImages, ambientVideoSrc }: CinemaSta
         </div>
       )}
       
-      {showCanvas && (
+      {shouldShowFallback && (
+        <CinemaStageFallback ambientVideoSrc={ambientVideoSrc} />
+      )}
+      
+      {showCanvas && !shouldShowFallback && (
         <CanvasErrorBoundary fallback={
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-bg" style={{ zIndex: 9 }}>
             <div className="text-center">
