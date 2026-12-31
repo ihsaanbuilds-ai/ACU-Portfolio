@@ -334,3 +334,167 @@ if (window.location.pathname === '/') {
 }
 
 console.log('[ACU] Client entry initialized');
+
+// ============================================================================
+// ACCESSIBILITY IMPROVEMENTS
+// ============================================================================
+
+// Skip to main content link (inserted at top of body)
+if (typeof document !== 'undefined') {
+  const skipLink = document.createElement('a');
+  skipLink.href = '#main-content';
+  skipLink.className = 'sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-[100] bg-gold text-bg px-4 py-2 rounded font-medium';
+  skipLink.textContent = 'Skip to main content';
+  document.body.insertBefore(skipLink, document.body.firstChild);
+}
+
+// Focus management for modals
+function trapFocus(element: HTMLElement) {
+  const focusableElements = element.querySelectorAll(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  );
+  const firstElement = focusableElements[0] as HTMLElement;
+  const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
+
+  element.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    
+    if (e.shiftKey) {
+      if (document.activeElement === firstElement) {
+        e.preventDefault();
+        lastElement.focus();
+      }
+    } else {
+      if (document.activeElement === lastElement) {
+        e.preventDefault();
+        firstElement.focus();
+      }
+    }
+  });
+  
+  firstElement?.focus();
+  
+  return () => {
+    // Cleanup if needed
+  };
+}
+
+// Apply focus trap to modals when they open
+const modalObserver = new MutationObserver((mutations) => {
+  mutations.forEach((mutation) => {
+    mutation.addedNodes.forEach((node) => {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const element = node as HTMLElement;
+        if (element.classList.contains('fixed') && element.getAttribute('role') === 'dialog') {
+          trapFocus(element);
+        }
+      }
+    });
+  });
+});
+
+if (typeof document !== 'undefined') {
+  modalObserver.observe(document.body, { childList: true, subtree: true });
+}
+
+// Keyboard navigation for video players
+document.addEventListener('keydown', (e) => {
+  const video = document.querySelector('video:focus, video:hover') as HTMLVideoElement;
+  if (!video) return;
+  
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+  
+  switch (e.code) {
+    case 'Space':
+      e.preventDefault();
+      video.paused ? video.play() : video.pause();
+      break;
+    case 'ArrowRight':
+      e.preventDefault();
+      video.currentTime = Math.min(video.currentTime + (e.shiftKey ? 30 : 10), video.duration);
+      break;
+    case 'ArrowLeft':
+      e.preventDefault();
+      video.currentTime = Math.max(video.currentTime - (e.shiftKey ? 30 : 10), 0);
+      break;
+    case 'ArrowUp':
+      e.preventDefault();
+      video.volume = Math.min(video.volume + 0.1, 1);
+      break;
+    case 'ArrowDown':
+      e.preventDefault();
+      video.volume = Math.max(video.volume - 0.1, 0);
+      break;
+    case 'KeyF':
+      e.preventDefault();
+      video.requestFullscreen?.();
+      break;
+    case 'KeyM':
+      e.preventDefault();
+      video.muted = !video.muted;
+      break;
+    case 'KeyP':
+      e.preventDefault();
+      video.requestPictureInPicture?.();
+      break;
+    case 'KeyT':
+      e.preventDefault();
+      document.body.classList.toggle('theater-mode');
+      break;
+  }
+});
+
+// Respect prefers-reduced-motion for all animations
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const handleReducedMotionChange = (e: MediaQueryListEvent) => {
+  document.documentElement.classList.toggle('reduce-motion', e.matches);
+  if (e.matches) {
+    lenis.stop();
+    ScrollTrigger.getAll().forEach(t => t.disable());
+  } else {
+    lenis.start();
+    ScrollTrigger.getAll().forEach(t => t.enable());
+  }
+};
+
+prefersReducedMotion.addEventListener('change', handleReducedMotionChange);
+
+// Initialize reduced motion state
+if (prefersReducedMotion.matches) {
+  document.documentElement.classList.add('reduce-motion');
+}
+
+// Smooth scroll anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function (e) {
+    const targetId = this.getAttribute('href');
+    if (targetId === '#') return;
+    
+    const target = document.querySelector(targetId);
+    if (target) {
+      e.preventDefault();
+      lenis.scrollTo(target, { offset: -80 });
+      target.focus({ preventScroll: true });
+    }
+  });
+});
+
+// Announce page changes for screen readers (View Transitions)
+let lastPath = window.location.pathname;
+const observer = new MutationObserver(() => {
+  const currentPath = window.location.pathname;
+  if (currentPath !== lastPath) {
+    const announcement = document.createElement('div');
+    announcement.setAttribute('role', 'status');
+    announcement.setAttribute('aria-live', 'polite');
+    announcement.className = 'sr-only';
+    announcement.textContent = `Page changed to ${document.title}`;
+    document.body.appendChild(announcement);
+    setTimeout(() => announcement.remove(), 1000);
+    lastPath = currentPath;
+  }
+});
+
+observer.observe(document.title, { characterData: true, childList: true, subtree: true });
+
+console.log('[ACU] Accessibility enhancements loaded');
